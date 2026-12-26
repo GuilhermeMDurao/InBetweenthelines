@@ -590,7 +590,6 @@
     <label id="multi-toggle"><input type="checkbox" id="multi-select" aria-controls="multi-bar"> Select multiple artists</label>
     <label><input type="checkbox" id="verified-only"> Confirmed links only</label>
     <label><input type="checkbox" id="hide-unconfirmed-artists"> Hide unconfirmed artists and collectives</label>
-    <label><input type="checkbox" id="documentary"> Institutional and academic sources only</label>
     <span class="unlinked-key" id="unlinked-count"></span>
     <a href="revisao.html" id="record">Review records</a>
     <a href="revisao.html?imagens=1">Images</a>
@@ -645,7 +644,7 @@
       <p id="coverage"></p>
       <p>The roster includes entries still under review, including projects, events and works originally listed as collectives. Records with no institutional link remain searchable.</p>
       <p>Orange points mark entries without a recorded institutional link. “Confirmed links only” hides unconfirmed connections while keeping artists visible.</p>
-      <p>University links use the institution’s recorded type. A museum or lab at a university counts under its own type. The source filter includes institutional and academic publishers and specialist archives. A university biography can describe activity elsewhere.</p>
+      <p>University links use the institution’s recorded type. A museum or lab at a university counts under its own type. A university biography can describe activity elsewhere.</p>
       <p>Multiple roles at one institution share one line. Counts refer to records. A person can have multiple roles or degrees at one institution. Curating and directing are separate. International institutions share the upper area and are excluded from regional percentages.</p>
       <p><a href="revisao.html">Review sources, relationships and images</a></p>
     </div>
@@ -1572,7 +1571,6 @@
         selectInstitution: null,
       };
 
-      const documentary = document.getElementById("documentary");
       const verifiedOnly = document.getElementById("verified-only");
       const hideUnconfirmed = document.getElementById("hide-unconfirmed-artists");
       const record = document.getElementById("record");
@@ -1717,8 +1715,7 @@
 
         const ids = new Set(artists.map(a => a.id));
         const linksShown = data.links.filter(l => ids.has(l.artistId) &&
-          (!(verifiedOnly.checked || documentary.checked) || l.verificacao === "confirmado") &&
-          (!documentary.checked || l.perfil_fonte === "institucional_ou_acadêmica"));
+          (!verifiedOnly.checked || l.verificacao === "confirmado"));
         const activeLinks = buildIndexes(linksShown).byArtist;
         renderAnalysis(data, artists, linksShown);
         const counts = network.setData({
@@ -2441,11 +2438,6 @@
       document.getElementById("multi-clear").addEventListener("click", () => {
         multiIds.clear();
         actions.restoreMulti();
-      });
-      documentary.addEventListener("change", () => {
-        if (documentary.checked) verifiedOnly.checked = true;
-        verifiedOnly.disabled = documentary.checked;
-        draw();
       });
       verifiedOnly.addEventListener("change", draw);
       hideUnconfirmed.addEventListener("change", draw);
