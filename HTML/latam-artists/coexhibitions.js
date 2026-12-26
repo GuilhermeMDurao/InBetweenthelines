@@ -374,6 +374,9 @@ function createCoexhibitions({ svg, tooltip, detailEl, listEl, statusEl, emptyEl
     } else {
       const places = [...focusSets().nodes].map(name).sort((a, b) => a.localeCompare(b));
       html("strong", entryName(pinned.entry), detailEl);
+      const recordLink = html("a", "Visit record", detailEl);
+      recordLink.className = "visit-record";
+      recordLink.href = "revisao.html?id=" + encodeURIComponent(pinned.entry);
       html("p", places.length ? "Lines this record contributes to, between: " + places.join("; ") : "Fewer than two confirmed exhibition venues in the current filters, so this record draws no line.", detailEl);
     }
     statusEl.textContent = detailEl.textContent.slice(0, 400);

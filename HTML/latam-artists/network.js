@@ -320,6 +320,15 @@ function createNetwork({ canvas, tooltip, statusEl, listEl, lang = "pt", unlinke
       names.style.whiteSpace = "pre-line";
       tooltip.append(names);
     }
+    const selectedArtist = node.kind === "artist" && state.pinned === node.id;
+    tooltip.classList.toggle("is-selected", selectedArtist);
+    if (selectedArtist) {
+      const link = document.createElement("a");
+      link.className = "visit-record";
+      link.textContent = "Visit record";
+      link.href = "revisao.html?id=" + encodeURIComponent(node.data.id);
+      tooltip.append(link);
+    }
     tooltip.style.display = "block";
     const box = tooltip.getBoundingClientRect();
     tooltip.style.left = `${Math.max(8, Math.min(clientX + 14, window.innerWidth - box.width - 8))}px`;
@@ -328,6 +337,7 @@ function createNetwork({ canvas, tooltip, statusEl, listEl, lang = "pt", unlinke
 
   function hideTip() {
     tooltip.style.display = "none";
+    tooltip.classList.remove("is-selected");
   }
 
   function pin(node) {
