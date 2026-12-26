@@ -475,7 +475,6 @@
     .error { padding: 24px 0; }
     .coverage-controls { display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:center; align-items:center; font-size:12px; }
     .coverage-controls a { color:inherit; text-underline-offset:3px; }
-    .coverage-controls select { color:inherit; font:inherit; background:var(--paper); border:1px solid var(--mute); padding:4px 6px; }
     .node.unlinked, .viz.is-active .node.unlinked.active { fill:#b54a24; stroke:#8b3617; }
     .unlinked-key::before { content:""; display:inline-block; margin-right:5px; background:#b54a24; width:9px; height:9px; border-radius:50%; }
     .meta { opacity:1; color:#595959; }
@@ -589,14 +588,6 @@
       <button type="button" id="view-coex" aria-pressed="false">Co-exhibitions</button>
     </div>
     <label id="multi-toggle"><input type="checkbox" id="multi-select" aria-controls="multi-bar"> Select multiple artists</label>
-    <select id="connection" aria-label="Infrastructure links">
-      <option value="">All entries</option>
-      <option value="other">Other links confirmed, no university confirmed</option>
-      <option value="university">University link confirmed</option>
-      <option value="unlinked">No recorded link</option>
-      <option value="unconfirmed">Links awaiting confirmation</option>
-      <option value="confirmed">At least one confirmed link</option>
-    </select>
     <label><input type="checkbox" id="verified-only"> Confirmed links only</label>
     <label><input type="checkbox" id="hide-unconfirmed-artists"> Hide unconfirmed artists and collectives</label>
     <label><input type="checkbox" id="documentary"> Institutional and academic sources only</label>
@@ -653,7 +644,7 @@
       <h2 id="info-modal-title">About the records</h2>
       <p id="coverage"></p>
       <p>The roster includes entries still under review, including projects, events and works originally listed as collectives. Records with no institutional link remain searchable.</p>
-      <p>Orange points mark entries without a recorded institutional link. The coverage filter uses the full register. “Confirmed links only” hides unconfirmed connections while keeping artists visible.</p>
+      <p>Orange points mark entries without a recorded institutional link. “Confirmed links only” hides unconfirmed connections while keeping artists visible.</p>
       <p>University links use the institution’s recorded type. A museum or lab at a university counts under its own type. The source filter includes institutional and academic publishers and specialist archives. A university biography can describe activity elsewhere.</p>
       <p>Multiple roles at one institution share one line. Counts refer to records. A person can have multiple roles or degrees at one institution. Curating and directing are separate. International institutions share the upper area and are excluded from regional percentages.</p>
       <p><a href="revisao.html">Review sources, relationships and images</a></p>
@@ -1571,7 +1562,6 @@
       const searchArtist = document.getElementById("search-artist");
       const searchInst = document.getElementById("search-institution");
       const tip = document.getElementById("tooltip");
-      const { byArtist } = buildIndexes(data.links || []);
       let pinned = null;
       // Map-only multiple selection. Survives redraws; ids hidden by a filter are dropped, never restored.
       const multiToggle = document.getElementById("multi-select");
@@ -1585,27 +1575,17 @@
       const documentary = document.getElementById("documentary");
       const verifiedOnly = document.getElementById("verified-only");
       const hideUnconfirmed = document.getElementById("hide-unconfirmed-artists");
-      const connection = document.getElementById("connection");
       const record = document.getElementById("record");
       function showRecord(a) {
         record.href = a ? "revisao.html?id=" + encodeURIComponent(a.id) : "revisao.html";
         record.textContent = a ? "Open record · " + a.name : "Review records";
-      }
-      function category(a) {
-        if (a.sem_vinculo_registrado) return "unlinked";
-        return byArtist.get(a.id).some(l => l.verificacao === "confirmado") ? "confirmed" : "unconfirmed";
-      }
-      function inCategory(a) {
-        if (connection.value === "other") return !a.universidade_confirmada && category(a) === "confirmed";
-        if (connection.value === "university") return a.universidade_confirmada;
-        return !connection.value || category(a) === connection.value;
       }
       // Registro de revisão (status_revisao, vindo de data/revisao.json via o grafo): só "aprovado" fica visível quando ligado.
       function hiddenAsUnconfirmed(a) {
         return hiddenByReviewStatus(a);
       }
       function filteredArtists() {
-        return data.artists.filter((a) => matchesCountry(a.country, select.value) && inCategory(a) && !hiddenAsUnconfirmed(a));
+        return data.artists.filter((a) => matchesCountry(a.country, select.value) && !hiddenAsUnconfirmed(a));
       }
 
       const artistById = new Map(data.artists.map((a) => [a.id, a]));
@@ -2415,10 +2395,6 @@
           if (filteredArtists().includes(hit)) actions.selectArtist(hit.id);
           return;
         }
-        if (!inCategory(hit)) {
-          connection.value = "";
-          draw();
-        }
         if (select.value && !matchesCountry(hit.country, select.value)) {
           select.value = "";
           const trigger = document.getElementById("country-trigger");
@@ -2473,7 +2449,6 @@
       });
       verifiedOnly.addEventListener("change", draw);
       hideUnconfirmed.addEventListener("change", draw);
-      connection.addEventListener("change", draw);
       select.addEventListener("change", draw);
       window.addEventListener("resize", () => {
         clearTimeout(window.__vizResize);
