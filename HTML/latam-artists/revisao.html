@@ -95,7 +95,7 @@ const minha = (id) => modo === "local" ? marcas[id] || {} : doArtista(id).find((
 const hora = () => new Date().toLocaleTimeString("pt-BR");
 function validar(j) {
   if (!j || typeof j.reviewer !== "string" || !j.reviewer || !Array.isArray(j.decisions) ||
-      !j.decisions.every((d) => d && typeof d.artist_id === "string" && typeof d.reviewer === "string" && Object.hasOwn(MARCAS, d.decisao)))
+      !j.decisions.every((d) => d && typeof d.artist_id === "string" && typeof d.reviewer === "string" && (d.decisao === "" || Object.hasOwn(MARCAS, d.decisao))))
     throw new Error("resposta inesperada do servidor");
   return j;
 }
@@ -155,21 +155,21 @@ function opcoesDecisao() {
 function passaDecisao(id, f) {
   if (!f) return true;
   if (!f.startsWith("t:")) return (minha(id).decisao || "sem") === f;
-  const ds = doArtista(id).map((d) => d.decisao), v = f.slice(2);
+  const ds = doArtista(id).map((d) => d.decisao).filter(Boolean), v = f.slice(2);
   return v === "sem" ? !ds.length : v === "diverge" ? new Set(ds).size > 1 : ds.includes(v);
 }
 function resumoDecisao(id) {
   if (modo === "local") return minha(id).decisao || "";
   if (modo !== "equipe") return "";
-  return doArtista(id).map((d) => (d.reviewer === equipe.reviewer ? "você" : d.reviewer) + ": " + d.decisao).join("\n");
+  return doArtista(id).map((d) => (d.reviewer === equipe.reviewer ? "você" : d.reviewer) + ": " + (d.decisao || "comentou")).join("\n");
 }
 async function gravar(id, decisao, nota) {
-  const apagar = !decisao;
+  const apagar = !decisao && !nota.trim();
   salvando.add(id); avisos.set(id, { texto:apagar ? "Removendo…" : "Salvando…" }); repintar();
   try {
     await api("/api/decisions/" + encodeURIComponent(id), apagar ? { method:"DELETE" } : { method:"PUT", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ decisao, nota }) });
     if (apagar || rascunhos.get(id) === nota) rascunhos.delete(id);
-    avisos.set(id, { texto:(apagar ? "Sua decisão foi removida às " : "Salvo às ") + sincronizadoEm });
+    avisos.set(id, { texto:(apagar ? "Removido às " : "Salvo às ") + sincronizadoEm });
   } catch (e) {
     falha = e.message;
     if (!apagar) rascunhos.set(id, nota);
@@ -179,16 +179,16 @@ async function gravar(id, decisao, nota) {
 }
 function marcar(a, marcaEl) {
   const m = el("div", null, "marca"), time = el("div", null, "equipe"), nota = el("textarea"), estado = el("div", null, "estado");
-  nota.setAttribute("aria-label", "Sua anotação sobre " + a.nome); estado.setAttribute("role", "status");
+  nota.setAttribute("aria-label", "Seu comentário sobre " + a.nome); estado.setAttribute("role", "status");
   const bs = Object.entries(MARCAS).map(([k, t]) => { const b = el("button", t); b.type = "button"; b.dataset.k = k; return b; });
-  const salvarNota = el("button", "Salvar anotação"), limpar = el("button", "Remover minha decisão");
+  const salvarNota = el("button", "Salvar comentário"), limpar = el("button", "Remover o meu");
   salvarNota.type = limpar.type = "button";
   bs.forEach((b) => b.onclick = () => {
     if (modo === "equipe") return gravar(a.id, b.dataset.k, nota.value);
     const x = marcas[a.id] ||= {}; x.decisao = x.decisao === b.dataset.k ? "" : b.dataset.k; salvar(); pintores.get(a.id).forEach((f) => f()); contar();
   });
-  salvarNota.onclick = () => gravar(a.id, minha(a.id).decisao, nota.value);
-  limpar.onclick = () => { if ((minha(a.id).nota || rascunhos.has(a.id)) && !confirm("Remover sua decisão e sua anotação deste registro?")) return; gravar(a.id, "", ""); };
+  salvarNota.onclick = () => gravar(a.id, minha(a.id).decisao || "", nota.value);
+  limpar.onclick = () => { if ((minha(a.id).nota || rascunhos.has(a.id)) && !confirm("Remover sua decisão e seu comentário deste registro?")) return; gravar(a.id, "", ""); };
   nota.oninput = () => {
     if (modo === "local") { (marcas[a.id] ||= {}).nota = nota.value; salvar(); return; }
     if (nota.value === (minha(a.id).nota || "")) rascunhos.delete(a.id); else rascunhos.set(a.id, nota.value);
@@ -200,20 +200,20 @@ function marcar(a, marcaEl) {
     const valor = rascunhos.has(a.id) && !local ? rascunhos.get(a.id) : x.nota || "";
     if (nota.value !== valor) nota.value = valor;
     nota.disabled = !local && !ok;
-    nota.placeholder = local ? "anotação" : "sua anotação (salva junto com a sua decisão)";
+    nota.placeholder = local ? "anotação" : "seu comentário (visível para toda a equipe)";
     salvarNota.hidden = limpar.hidden = !ok;
-    salvarNota.disabled = ocupado || !x.decisao || !rascunhos.has(a.id);
-    limpar.disabled = ocupado || !x.decisao;
+    salvarNota.disabled = ocupado || !rascunhos.has(a.id) || (!nota.value.trim() && !x.decisao && !x.nota);
+    limpar.disabled = ocupado || (!x.decisao && !x.nota);
     const aviso = avisos.get(a.id);
     estado.className = "estado " + (aviso?.erro ? "bad" : "sub");
-    estado.textContent = local ? "" : [aviso?.texto, ok && rascunhos.has(a.id) ? (x.decisao ? "Anotação ainda não salva." : "Escolha Aceitar, Rejeitar ou Verificar para salvar a anotação.") : ""].filter(Boolean).join(" ");
+    estado.textContent = local ? "" : [aviso?.texto, ok && rascunhos.has(a.id) ? "Comentário ainda não salvo." : ""].filter(Boolean).join(" ");
     time.hidden = !ok;
     if (ok) {
       const ds = [...doArtista(a.id)].sort((p, q) => p.reviewer.localeCompare(q.reviewer));
-      time.replaceChildren(el("h2", "Decisões da equipe"), ...(ds.length ? ds.map((d) => {
+      time.replaceChildren(el("h2", "Decisões e comentários da equipe"), ...(ds.length ? ds.map((d) => {
         const quando = new Date(d.updated_at);
-        return el("p", `${d.reviewer}${d.reviewer === equipe.reviewer ? " (você)" : ""}: ${d.decisao}${isNaN(quando) ? "" : " · " + quando.toLocaleString("pt-BR")}${d.nota ? "\n" + d.nota : ""}`);
-      }) : [el("p", "Ninguém decidiu ainda.", "sub")]));
+        return el("p", `${d.reviewer}${d.reviewer === equipe.reviewer ? " (você)" : ""}: ${d.decisao || "comentário"}${isNaN(quando) ? "" : " · " + quando.toLocaleString("pt-BR")}${d.nota ? "\n" + d.nota : ""}`);
+      }) : [el("p", "Ninguém decidiu ou comentou ainda.", "sub")]));
     }
   }
   pintores.get(a.id).push(pinta);
@@ -345,7 +345,7 @@ let vis = 0;
 function contar() {
   const n = dados.filter((a) => minha(a.id).decisao).length;
   const fim = modo === "local" ? `${n} já decididos por você · as decisões ficam só neste navegador até você baixar o CSV`
-    : modo === "equipe" ? `${n} já decididos por você · ${dados.filter((a) => doArtista(a.id).length).length} com decisão de alguém da equipe`
+    : modo === "equipe" ? `${n} já decididos por você · ${dados.filter((a) => doArtista(a.id).some((d) => d.decisao)).length} com decisão de alguém da equipe`
     : "decisões da equipe não carregadas";
   $("conta").textContent = `${vis} de ${dados.length} registros · ${dados.filter(a => a.tipo === "Individual").length} individuais · ${dados.filter(a => a.tipo === "Coletivo").length} coletivos no cadastro original · ${fim}`;
 }

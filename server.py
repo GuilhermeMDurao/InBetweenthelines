@@ -1,25 +1,33 @@
 """Servidor privado da equipe: site estático + decisões de revisão compartilhadas.
 
-Só biblioteca padrão. Ambiente: REVIEW_USERS_JSON, REVIEW_DB_PATH, PORT. Ver DEPLOY.md.
+Só biblioteca padrão. Ambiente: REVIEW_PASSWORD, REVIEW_DB_PATH, PORT. Ver DEPLOY.md.
 """
-import base64
 import contextlib
 import hmac
 import json
 import mimetypes
 import os
+import secrets
 import shutil
 import sqlite3
+import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 SITE = Path(__file__).resolve().parent / "HTML" / "latam-artists"
 EXTENSIONS = {".html", ".js", ".json", ".css", ".svg", ".png", ".jpg", ".jpeg",
               ".gif", ".webp", ".avif", ".ico", ".woff", ".woff2", ".ttf", ".otf"}
 PRIVATE_DIRS = {"scripts"}
-DECISIONS = {"aceito", "rejeitado", "verificar"}
+DECISIONS = {"", "aceito", "rejeitado", "verificar"}  # "" = só comentário
+COOKIE = "review"
+LOGIN = """<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Entrar</title>
+<style>body{font:16px system-ui;display:grid;place-items:center;min-height:90vh}input,button{font:inherit;padding:.5rem}</style>
+<form method="post" action="/login"><p>{message}</p>
+<input type="password" name="password" placeholder="Senha" aria-label="Senha" required autofocus>
+<button>Entrar</button></form></html>"""
 MAX_BODY = 32 * 1024
 MAX_NOTE = 4000
 HEADERS = {
@@ -40,16 +48,11 @@ HEADERS = {
 }
 
 
-def load_users(raw):
-    """Valida REVIEW_USERS_JSON sem nunca ecoar o conteúdo."""
-    try:
-        users = json.loads(raw or "")
-    except ValueError:
-        users = None
-    if not isinstance(users, dict) or not users or not all(
-            name and ":" not in name and isinstance(pw, str) and pw for name, pw in users.items()):
-        raise SystemExit("REVIEW_USERS_JSON deve ser um objeto JSON {usuário: senha} não vazio")
-    return {name: pw.encode() for name, pw in users.items()}
+def load_password(raw):
+    """Valida REVIEW_PASSWORD sem nunca ecoar o conteúdo."""
+    if not raw or not raw.strip():
+        raise SystemExit("REVIEW_PASSWORD não pode ficar vazio")
+    return raw.encode()
 
 
 @contextlib.contextmanager
@@ -86,21 +89,44 @@ class Handler(BaseHTTPRequestHandler):
     def error(self, status, message):
         self.reply_json(status, {"error": message})
 
-    def authenticate(self):
-        """Devolve o usuário autenticado ou responde 401 e devolve None."""
-        scheme, _, token = self.headers.get("Authorization", "").partition(" ")
-        if scheme.lower() == "basic":
-            try:
-                name, sep, password = base64.b64decode(token.strip(), validate=True).decode().partition(":")
-            except ValueError:
-                sep = ""
-            if sep:
-                expected = self.server.users.get(name)
-                if hmac.compare_digest(password.encode(), expected or b"\0") and expected:
-                    return name
-        self.reply(401, b"Authentication required\n",
-                   extra=[("WWW-Authenticate", 'Basic realm="Review", charset="UTF-8"')])
+    def sign(self, anon):
+        return hmac.new(self.server.password, anon.encode(), "sha256").hexdigest()
+
+    def session(self):
+        """Identificador anônimo do navegador, se o cookie for válido; senão None."""
+        for part in self.headers.get("Cookie", "").split(";"):
+            key, _, value = part.strip().partition("=")
+            anon, _, sig = value.partition(".")
+            if key == COOKIE and hmac.compare_digest(sig.encode(), self.sign(anon).encode()):
+                return anon
         return None
+
+    def authenticate(self):
+        user = self.session()
+        if user:
+            return user
+        if self.command in ("GET", "HEAD") and not self.path.startswith("/api/"):
+            self.reply(303, b"", extra=[("Location", "/login")])
+        else:
+            self.error(401, "authentication required")
+        return None
+
+    def login_page(self, status, message=""):
+        self.reply(status, LOGIN.replace("{message}", message).encode(), "text/html; charset=utf-8")
+
+    def login(self):
+        length = self.headers.get("Content-Length", "")
+        if not (length.isascii() and length.isdigit()) or int(length) > MAX_BODY:
+            return self.error(400, "invalid request")
+        form = parse_qs(self.rfile.read(int(length)).decode("utf-8", "replace"))
+        if not hmac.compare_digest(form.get("password", [""])[0].encode(), self.server.password):
+            time.sleep(1)  # freia tentativas em série
+            return self.login_page(401, "Senha incorreta.")
+        anon = "anon-" + secrets.token_hex(3)
+        cookie = f"{COOKIE}={anon}.{self.sign(anon)}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax"
+        if self.headers.get("X-Forwarded-Proto") == "https":
+            cookie += "; Secure"
+        self.reply(303, b"", extra=[("Location", "/revisao.html"), ("Set-Cookie", cookie)])
 
     def same_origin(self):
         origin = urlsplit(self.headers.get("Origin", ""))
@@ -124,6 +150,8 @@ class Handler(BaseHTTPRequestHandler):
             except sqlite3.Error:
                 return self.reply(503, b"unavailable\n")
             return self.reply(200, b"ok\n")
+        if path == "/login":
+            return self.login_page(200)
         user = self.authenticate()
         if not user:
             return
@@ -194,24 +222,31 @@ class Handler(BaseHTTPRequestHandler):
             return self.error(400, "body must have exactly decisao and nota")
         decisao, nota = data["decisao"], data["nota"]
         if not isinstance(decisao, str) or decisao not in DECISIONS:
-            return self.error(400, "decisao must be aceito, rejeitado or verificar")
+            return self.error(400, "decisao must be empty, aceito, rejeitado or verificar")
         if not isinstance(nota, str) or len(nota) > MAX_NOTE or "\0" in nota:
             return self.error(400, f"nota must be a string of at most {MAX_NOTE} characters")
         try:
             nota.encode()
         except UnicodeEncodeError:  # surrogate solto
             return self.error(400, "nota is not valid text")
+        if not decisao and not nota.strip():
+            return self.error(400, "decisao or nota is required")
         now = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
         with database(self.server.db_path) as con:
             con.execute("INSERT OR REPLACE INTO decisions (artist_id, reviewer, decisao, nota, updated_at) "
                         "VALUES (?, ?, ?, ?, ?)", (artist_id, user, decisao, nota, now))
         self.decisions(user)
 
-    do_PUT = do_DELETE = do_POST = do_PATCH = do_OPTIONS = mutate
+    def do_POST(self):
+        if self.path.split("?", 1)[0] == "/login":
+            return self.login()
+        self.mutate()
+
+    do_PUT = do_DELETE = do_PATCH = do_OPTIONS = mutate
 
 
-def create_server(users_json, db_path, port, host="0.0.0.0"):
-    users = load_users(users_json)
+def create_server(password, db_path, port, host="0.0.0.0"):
+    password = load_password(password)
     if not db_path:
         raise SystemExit("REVIEW_DB_PATH é obrigatório")
     roster = json.loads((SITE / "data" / "revisao.json").read_text(encoding="utf-8"))
@@ -221,11 +256,11 @@ def create_server(users_json, db_path, port, host="0.0.0.0"):
                     "decisao TEXT NOT NULL, nota TEXT NOT NULL, updated_at TEXT NOT NULL, "
                     "PRIMARY KEY (artist_id, reviewer))")
     server = ThreadingHTTPServer((host, port), Handler)
-    server.users, server.db_path = users, db_path
+    server.password, server.db_path = password, db_path
     server.roster = frozenset(a["id"] for a in roster["artistas"])
     return server
 
 
 if __name__ == "__main__":
-    create_server(os.environ.get("REVIEW_USERS_JSON"), os.environ.get("REVIEW_DB_PATH"),
+    create_server(os.environ.get("REVIEW_PASSWORD"), os.environ.get("REVIEW_DB_PATH"),
                   int(os.environ.get("PORT", "8000"))).serve_forever()
