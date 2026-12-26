@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Revisão — artistas</title>
+<link rel="stylesheet" href="https://use.typekit.net/tcq6wxe.css" />
+<style>
+  :root { --ink:#111; --sub:#5c5c5c; --line:#dcdcdc; --paper:#fff; --alert:#b3261e; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font:14px/1.45 "elza",Helvetica,Arial,sans-serif; color:var(--ink); background:var(--paper); }
+  a { color:inherit; text-underline-offset:2px; overflow-wrap:anywhere; }
+  button,input,select,textarea { font:inherit; color:inherit; background:var(--paper); border:1px solid var(--ink); border-radius:0; padding:5px 8px; }
+  button { cursor:pointer; } button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
+  :focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+  header { position:sticky; top:0; z-index:2; background:var(--paper); border-bottom:1px solid var(--ink); padding:12px 22px; display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; }
+  h1 { font-size:14px; font-weight:500; margin-right:6px; }
+  #q { flex:1 1 200px; min-width:0; } #conta { color:var(--sub); flex-basis:100%; }
+  main { padding:0 22px 60px; }
+  details { border-bottom:1px solid var(--line); }
+  summary { cursor:pointer; list-style:none; display:grid; grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) 128px 84px 100px; gap:12px; padding:9px 0; align-items:baseline; }
+  summary::-webkit-details-marker { display:none; } summary:hover .n { text-decoration:underline; }
+  .n { font-weight:500; overflow-wrap:anywhere; } .sub { color:var(--sub); } .bad { color:var(--alert); }
+  .corpo { padding:4px 0 24px; display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:18px 36px; }
+  h2 { font-size:12px; font-weight:500; color:var(--sub); margin:14px 0 4px; } h2:first-child { margin-top:0; }
+  .corpo p { max-width:68ch; } ul { list-style:none; } li { padding:3px 0; }
+  figure { margin:6px 0 12px; } img { max-width:100%; max-height:280px; display:block; } figcaption { color:var(--sub); font-size:12px; margin-top:4px; }
+  .marca { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px; border-top:1px solid var(--line); padding-top:12px; }
+  .marca textarea { flex:1 1 260px; min-height:36px; resize:vertical; }
+  .thumb { display:inline-block; vertical-align:middle; width:46px; height:42px; object-fit:contain; background:#f7f7f5; margin-right:10px; }
+  .artwork { display:block; width:fit-content; }
+  .artwork img { max-height:380px; object-fit:contain; }
+  .photo-count { display:inline-block; color:#16523c; font-size:12px; margin-left:10px; }
+  .unlinked { color:#983d1c; font-weight:500; }
+  .evidence { color:var(--sub); font-size:12px; padding:3px 0 5px; }
+  .evidence[data-status="contradito"] a { color:var(--alert); }
+  .evidence[data-status="confirmado"] a { color:#16523c; }
+  .evidence a { margin-right:5px; }
+  #fontes { padding:14px 22px 20px; border-bottom:1px solid var(--ink); display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:14px 36px; }
+  #fontes[hidden] { display:none; } #fontes > p { grid-column:1/-1; max-width:90ch; }
+  .barra-rot { display:flex; justify-content:space-between; gap:12px; margin-top:8px; overflow-wrap:anywhere; }
+  .barra { display:flex; height:10px; margin:3px 0 2px; background:#f0f0ee; }
+  .barra span, .chave::before { background:#16523c; } .barra span { min-width:2px; }
+  .barra [data-s=parcial], .chave[data-s=parcial]::before { background:#d99a2b; }
+  .barra [data-s=contradito], .chave[data-s=contradito]::before { background:var(--alert); }
+  .barra [data-s=pendente], .chave[data-s=pendente]::before { background:#999; }
+  .chave { display:inline-block; margin-right:14px; } .chave::before { content:""; display:inline-block; width:9px; height:9px; margin-right:5px; }
+  .vazio { padding:30px 0; color:var(--sub); }
+  #fontes > .legenda { grid-column:1/-1; max-width:90ch; font-size:12px; }
+  .legenda p { margin-top:2px; } .legenda .chave { margin-right:6px; }
+  #sync { flex-basis:100%; display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; }
+  button:disabled { cursor:default; opacity:.45; }
+  .shared summary { grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) 128px 64px minmax(0,1fr); }
+  .dec { white-space:pre-line; overflow-wrap:anywhere; }
+  .equipe, .estado { flex-basis:100%; } .equipe p { white-space:pre-wrap; overflow-wrap:anywhere; }
+  @media (max-width:720px) { header { position:static; } summary { grid-template-columns:minmax(0,1fr) auto; gap:2px 12px; } .corpo { grid-template-columns:minmax(0,1fr); } .shared summary { grid-template-columns:minmax(0,1fr) auto; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>revisão do cadastro</h1>
+  <a href="index.html">Visualização</a>
+  <input id="q" type="search" placeholder="buscar nome, bio, instituição ou obra" aria-label="Buscar" />
+  <select id="fs" aria-label="Referências"></select>
+  <select id="fp" aria-label="País"></select>
+  <select id="ft" aria-label="Tipo"></select>
+  <select id="infra" aria-label="Infraestrutura"></select>
+  <label><input id="docs" type="checkbox" /> Fonte institucional ou acadêmica</label>
+  <select id="audit" aria-label="Verificação de vínculos"></select>
+  <button id="soConfirmados" type="button" aria-pressed="false" title="Esconde vínculos parcial, contraditos ou pendentes">Só confirmados</button>
+  <label><input id="photos" type="checkbox" /> Com imagens</label>
+  <select id="fm" aria-label="Decisões"></select>
+  <button id="verFontes" type="button" aria-expanded="false" aria-controls="fontes">Mostrar fontes de evidência</button>
+  <button id="expTeam" type="button" hidden>Baixar decisões da equipe (CSV)</button>
+  <button id="exp" type="button">Baixar decisões (CSV)</button>
+  <div id="sync"><span id="syncMsg" role="status">Decisões locais deste navegador.</span><button id="refresh" type="button" hidden>Atualizar decisões</button></div>
+  <p id="conta" role="status"></p>
+</header>
+<section id="fontes" aria-label="Fontes de evidência dos vínculos" hidden></section>
+<main id="lista"></main>
+<script src="load-data.js"></script>
+<script>
+const ROT = { aprovado:"aprovado", fraco:"referência fraca", sem_referencia:"sem referência", nao_pesquisado:"não pesquisado" };
+const MARCAS = { aceito:"Aceitar", rejeitado:"Rejeitar", verificar:"Verificar" };
+const CHAVE = "latam-revisao-v1", $ = (id) => document.getElementById(id);
+let dados = [], marcas = {}, anteriorAudit = "";
+try { marcas = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch {}
+// Modos: "local" (arquivo ou preview estático), "conectando", "erro" (nunca sincronizou) e "equipe".
+// Em "equipe" o servidor é a única fonte; o localStorage não é lido nem migrado.
+let modo = location.protocol === "file:" ? "local" : "conectando";
+let equipe = { reviewer:"", decisions:[] }, sincronizadoEm = "", falha = "", fila = Promise.resolve();
+const rascunhos = new Map(), avisos = new Map(), salvando = new Set(), pintores = new Map();
+const doArtista = (id) => equipe.decisions.filter((d) => d.artist_id === id);
+const minha = (id) => modo === "local" ? marcas[id] || {} : doArtista(id).find((d) => d.reviewer === equipe.reviewer) || {};
+const hora = () => new Date().toLocaleTimeString("pt-BR");
+function validar(j) {
+  if (!j || typeof j.reviewer !== "string" || !j.reviewer || !Array.isArray(j.decisions) ||
+      !j.decisions.every((d) => d && typeof d.artist_id === "string" && typeof d.reviewer === "string" && Object.hasOwn(MARCAS, d.decisao)))
+    throw new Error("resposta inesperada do servidor");
+  return j;
+}
+// Uma requisição por vez: uma leitura antiga nunca sobrescreve o resultado de uma gravação mais nova.
+function api(caminho, opts) {
+  const run = fila.then(async () => {
+    const r = await fetch(caminho, { cache:"no-store", signal:AbortSignal.timeout(15000), ...opts });
+    if (!r.ok) throw Object.assign(new Error(r.status === 401 || r.status === 403 ? "acesso não autorizado (HTTP " + r.status + "); recarregue a página e entre de novo" : "HTTP " + r.status), { status:r.status });
+    const j = validar(await r.json());
+    if (equipe.reviewer && j.reviewer !== equipe.reviewer) { rascunhos.clear(); avisos.clear(); }
+    equipe = j; sincronizadoEm = hora(); falha = "";
+    return j;
+  });
+  fila = run.catch(() => {});
+  return run;
+}
+async function sincronizar() {
+  if (modo === "local") return false;
+  try {
+    await api("/api/decisions");
+    if (modo !== "equipe") entrar("equipe"); else repintar();
+    return true;
+  } catch (e) {
+    // 404 antes de qualquer sincronização = servidor estático sem a API.
+    if (e.status === 404 && modo !== "equipe") { entrar("local"); return false; }
+    falha = e.message;
+    if (modo !== "equipe") entrar("erro"); else repintar();
+    return false;
+  }
+}
+function entrar(novo) { modo = novo; opcoesDecisao(); repintar(); if (dados.length) lista(); }
+function repintar() {
+  const msg = $("syncMsg");
+  document.body.classList.toggle("shared", modo === "equipe");
+  msg.className = falha && modo !== "local" ? "bad" : "";
+  msg.textContent = modo === "local" ? (location.protocol === "file:" ? "Modo local (arquivo): as decisões ficam só neste navegador." : "Modo local: este servidor não tem a API de decisões. Nada é compartilhado com a equipe; as decisões ficam só neste navegador.")
+    : modo === "conectando" ? "Conectando às decisões da equipe…"
+    : modo === "erro" ? `Decisões da equipe indisponíveis: ${falha}. Nada está sincronizado e não é possível decidir agora.`
+    : falha ? `Revisor: ${equipe.reviewer} · FALHA ao sincronizar: ${falha}. Exibindo dados de ${sincronizadoEm}, que podem estar desatualizados.`
+    : `Revisor: ${equipe.reviewer} · sincronizado com a equipe às ${sincronizadoEm}`;
+  $("refresh").hidden = modo === "local" || modo === "conectando";
+  $("expTeam").hidden = modo === "local";
+  $("expTeam").disabled = modo !== "equipe";
+  $("exp").textContent = modo === "local" ? "Baixar decisões (CSV)" : "Baixar decisões locais antigas (CSV)";
+  pintores.forEach((fs) => fs.forEach((f) => f()));
+  if (dados.length) contar();
+}
+function opcoesDecisao() {
+  const s = $("fm"), antes = s.value, k = Object.keys(MARCAS);
+  const pares = modo === "local" ? [["", "todas as decisões"], ["sem", "sem decisão"], ...k.map((v) => [v, v])]
+    : modo === "equipe" ? [["", "todas as decisões"], ["sem", "sem decisão minha"], ...k.map((v) => [v, "minha: " + v]), ["t:sem", "equipe: ninguém decidiu"], ...k.map((v) => ["t:" + v, "equipe: alguém marcou " + v]), ["t:diverge", "equipe: divergências"]]
+    : [["", "decisões indisponíveis"]];
+  s.replaceChildren(...pares.map(([v, t]) => new Option(t, v)));
+  s.value = pares.some(([v]) => v === antes) ? antes : "";
+  s.disabled = modo !== "local" && modo !== "equipe";
+}
+function passaDecisao(id, f) {
+  if (!f) return true;
+  if (!f.startsWith("t:")) return (minha(id).decisao || "sem") === f;
+  const ds = doArtista(id).map((d) => d.decisao), v = f.slice(2);
+  return v === "sem" ? !ds.length : v === "diverge" ? new Set(ds).size > 1 : ds.includes(v);
+}
+function resumoDecisao(id) {
+  if (modo === "local") return minha(id).decisao || "";
+  if (modo !== "equipe") return "";
+  return doArtista(id).map((d) => (d.reviewer === equipe.reviewer ? "você" : d.reviewer) + ": " + d.decisao).join("\n");
+}
+async function gravar(id, decisao, nota) {
+  const apagar = !decisao;
+  salvando.add(id); avisos.set(id, { texto:apagar ? "Removendo…" : "Salvando…" }); repintar();
+  try {
+    await api("/api/decisions/" + encodeURIComponent(id), apagar ? { method:"DELETE" } : { method:"PUT", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ decisao, nota }) });
+    if (apagar || rascunhos.get(id) === nota) rascunhos.delete(id);
+    avisos.set(id, { texto:(apagar ? "Sua decisão foi removida às " : "Salvo às ") + sincronizadoEm });
+  } catch (e) {
+    falha = e.message;
+    if (!apagar) rascunhos.set(id, nota);
+    avisos.set(id, { texto:(apagar ? "NÃO removido: " : "NÃO salvo: ") + e.message + ". Tente de novo.", erro:true });
+  }
+  salvando.delete(id); repintar();
+}
+function marcar(a, marcaEl) {
+  const m = el("div", null, "marca"), time = el("div", null, "equipe"), nota = el("textarea"), estado = el("div", null, "estado");
+  nota.setAttribute("aria-label", "Sua anotação sobre " + a.nome); estado.setAttribute("role", "status");
+  const bs = Object.entries(MARCAS).map(([k, t]) => { const b = el("button", t); b.type = "button"; b.dataset.k = k; return b; });
+  const salvarNota = el("button", "Salvar anotação"), limpar = el("button", "Remover minha decisão");
+  salvarNota.type = limpar.type = "button";
+  bs.forEach((b) => b.onclick = () => {
+    if (modo === "equipe") return gravar(a.id, b.dataset.k, nota.value);
+    const x = marcas[a.id] ||= {}; x.decisao = x.decisao === b.dataset.k ? "" : b.dataset.k; salvar(); pintores.get(a.id).forEach((f) => f()); contar();
+  });
+  salvarNota.onclick = () => gravar(a.id, minha(a.id).decisao, nota.value);
+  limpar.onclick = () => { if ((minha(a.id).nota || rascunhos.has(a.id)) && !confirm("Remover sua decisão e sua anotação deste registro?")) return; gravar(a.id, "", ""); };
+  nota.oninput = () => {
+    if (modo === "local") { (marcas[a.id] ||= {}).nota = nota.value; salvar(); return; }
+    if (nota.value === (minha(a.id).nota || "")) rascunhos.delete(a.id); else rascunhos.set(a.id, nota.value);
+    pinta();
+  };
+  function pinta() {
+    const x = minha(a.id), local = modo === "local", ok = modo === "equipe", ocupado = salvando.has(a.id);
+    bs.forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.k === x.decisao)); b.disabled = !local && (!ok || ocupado); });
+    const valor = rascunhos.has(a.id) && !local ? rascunhos.get(a.id) : x.nota || "";
+    if (nota.value !== valor) nota.value = valor;
+    nota.disabled = !local && !ok;
+    nota.placeholder = local ? "anotação" : "sua anotação (salva junto com a sua decisão)";
+    salvarNota.hidden = limpar.hidden = !ok;
+    salvarNota.disabled = ocupado || !x.decisao || !rascunhos.has(a.id);
+    limpar.disabled = ocupado || !x.decisao;
+    const aviso = avisos.get(a.id);
+    estado.className = "estado " + (aviso?.erro ? "bad" : "sub");
+    estado.textContent = local ? "" : [aviso?.texto, ok && rascunhos.has(a.id) ? (x.decisao ? "Anotação ainda não salva." : "Escolha Aceitar, Rejeitar ou Verificar para salvar a anotação.") : ""].filter(Boolean).join(" ");
+    time.hidden = !ok;
+    if (ok) {
+      const ds = [...doArtista(a.id)].sort((p, q) => p.reviewer.localeCompare(q.reviewer));
+      time.replaceChildren(el("h2", "Decisões da equipe"), ...(ds.length ? ds.map((d) => {
+        const quando = new Date(d.updated_at);
+        return el("p", `${d.reviewer}${d.reviewer === equipe.reviewer ? " (você)" : ""}: ${d.decisao}${isNaN(quando) ? "" : " · " + quando.toLocaleString("pt-BR")}${d.nota ? "\n" + d.nota : ""}`);
+      }) : [el("p", "Ninguém decidiu ainda.", "sub")]));
+    }
+  }
+  pintores.get(a.id).push(pinta);
+  m.append(time, ...bs, nota, salvarNota, limpar, estado); pinta(); return m;
+}
+const limpo = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// Texto vindo da web entra sempre como textContent, nunca como HTML.
+function el(tag, txt, cls) { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
+function link(txt, url) { if (!/^https?:\/\//i.test(url || "")) return el("span", txt); const a = el("a", txt); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(marcas)); } catch { alert("O navegador não deixou salvar. Baixe o CSV antes de fechar."); } }
+function secao(pai, titulo, itens) { if (!itens.length) return; pai.append(el("h2", titulo)); const ul = el("ul"); itens.forEach((x) => { const li = el("li"); li.append(...[].concat(x)); ul.append(li); }); pai.append(ul); }
+function matchesAudit(v) {
+  return (!$("docs").checked || v.perfil_fonte === "institucional_ou_acadêmica") &&
+    (!$("audit").value || v.verificacao === $("audit").value);
+}
+const SITUACOES = ["confirmado","parcial","contradito","pendente"];
+function host(url) { try { const u = new URL(url); return /^https?:$/.test(u.protocol) ? u.hostname.replace(/^www\./, "") : "sem URL"; } catch { return "sem URL"; } }
+function origem(url) { const h = host(url); return /(^|\.)wikimedia\.org$/.test(h) ? "Wikimedia Commons" : h; }
+// Legenda da situação de cada vínculo (não do artista); aparece dentro do gráfico de fontes.
+const LEGENDA = [
+  ["confirmado", "a fonte sustenta explicitamente o vínculo registrado."],
+  ["parcial", "a fonte sustenta parte do vínculo, ou faltam detalhes para confirmá-lo."],
+  ["contradito", "a fonte diverge do registro em algum ponto, como função, instituição ou data."],
+  ["pendente", "ainda não verificado."]
+];
+function legenda() {
+  const box = el("div", null, "legenda");
+  box.append(el("p", "Situação de cada vínculo (não do artista):", "sub"));
+  for (const [s, t] of LEGENDA) { const p = el("p"), k = el("span", s[0].toUpperCase() + s.slice(1), "chave"); k.dataset.s = s; p.append(k, t); box.append(p); }
+  return box;
+}
+// Conta só a URL que verifica cada vínculo; a.fontes (descoberta) e a instituição vinculada ficam de fora.
+function graficoFontes(artistas) {
+  const vs = artistas.flatMap((a) => a.vinculos.filter(matchesAudit));
+  const contagem = (itens) => SITUACOES.map((s) => [s, itens.filter((v) => (v.verificacao || "pendente") === s).length]).filter(([, n]) => n);
+  const texto = (c) => c.map(([s, n]) => `${n} ${s}`).join(" · ");
+  function grupo(titulo, chave, limite) {
+    const g = new Map();
+    vs.forEach((v) => { const k = chave(v); if (!g.has(k)) g.set(k, []); g.get(k).push(v); });
+    const linhas = [...g].sort((x, y) => y[1].length - x[1].length || x[0].localeCompare(y[0])).slice(0, limite);
+    const box = el("div"); box.append(el("h2", titulo));
+    for (const [nome, itens] of linhas) {
+      const rot = el("div", null, "barra-rot"), barra = el("div", null, "barra"), c = contagem(itens);
+      rot.append(el("span", nome), el("strong", String(itens.length)));
+      barra.setAttribute("aria-hidden", "true");
+      for (const [s, n] of c) { const seg = el("span"); seg.dataset.s = s; seg.style.width = 100 * n / linhas[0][1].length + "%"; barra.append(seg); }
+      box.append(rot, barra, el("div", texto(c), "sub"));
+    }
+    return box;
+  }
+  const resumo = el("p", `${vs.length} vínculos nos filtros atuais. `);
+  contagem(vs).forEach(([s, n]) => { const k = el("span", `${n} ${s}`, "chave"); k.dataset.s = s; resumo.append(k); });
+  const aviso = el("p", "Conta a fonte que verifica cada vínculo. Não conta a instituição vinculada nem as fontes usadas só para descobrir artistas (como as citadas na planilha).", "sub");
+  const exemplos = el("p", "Outra fonte é a categoria da fonte; a situação de cada vínculo é outra coisa (ver legenda). Exemplos auditados: ", "sub");
+  exemplos.append(link("The Art Newspaper (Palatnik)", "https://www.theartnewspaper.com/news/brazilian-artist-abraham-palatnik-dies-from-coronavirus-aged-92"), " · ", link("El Búho (Angie Bonino)", "https://elbuho.pe/2023/04/angie-bonino-la-reconocida-artista-multidisciplinaria-regresa-a-arequipa/"), " · ", link("Digicult (Troyano)", "https://digicult.it/hacktivism/troyano-critical-chile-near-at-the-future/"), ".");
+  const corrobora = el("p", "Requer corroboração: a fonte precisa de confirmação independente.", "sub");
+  $("fontes").replaceChildren(resumo, legenda(), aviso, ...(vs.length ? [
+    grupo("Perfil da fonte", (v) => (v.perfil_fonte || "sem perfil").replaceAll("_", " ")),
+    exemplos, corrobora,
+    grupo("8 domínios mais frequentes", (v) => host(v.url), 8)
+  ] : []));
+}
+function abrirFontes(abrir) {
+  $("fontes").hidden = !abrir;
+  $("verFontes").setAttribute("aria-expanded", String(abrir));
+  $("verFontes").textContent = (abrir ? "Ocultar" : "Mostrar") + " fontes de evidência";
+}
+$("verFontes").onclick = () => abrirFontes($("fontes").hidden);
+function corpo(a, marcaEl) {
+  const c = el("div", null, "corpo"), e = el("div"), d = el("div");
+  e.append(el("h2", "Bio"), el("p", a.bio || a.nota || "Ainda sem bio.", a.bio || a.nota ? "" : "sub"));
+  if (!a.bio && a.nota) e.append(el("p", "Nota antiga da planilha, sem referência por afirmação.", "sub"));
+  if (a.refs.length) secao(e, "Referências", a.refs.map((r) => [link(r.titulo || r.url, r.url), el("div", [r.tipo, r.independente ? "independente" : "não independente", r.confirma].filter(Boolean).join(" · "), "sub")]));
+  else e.append(el("h2", "Referências"), el("p", "Nenhuma página específica registrada.", "bad"));
+  secao(e, "Fontes citadas na planilha (site geral)", a.fontes.map((f) => link(f.nome, f.url)));
+  if (a.duvidas) secao(e, "Dúvidas da pesquisa", a.duvidas.split("\n").map((x) => el("span", x)));
+  if (a.sem_vinculo_registrado) d.append(el("p", "Sem vínculo de infraestrutura registrado até o momento.", "unlinked"));
+  if (a.obras.length) {
+    d.append(el("h2", "Imagens e obras"));
+    for (const o of a.obras) {
+      const f = el("figure");
+      if (o.imagem) {
+        const i = el("img");
+        i.src = o.imagem;
+        i.loading = "lazy";
+        i.alt = o.titulo;
+        const large = el("a", null, "artwork");
+        large.href = o.imagem;
+        large.target = "_blank";
+        large.rel = "noopener";
+        large.title = "Abrir imagem em tamanho original";
+        large.append(i);
+        f.append(large);
+      }
+      f.append(link(o.titulo + (o.ano ? " (" + o.ano + ")" : ""), o.pagina_url));
+      if (o.descricao_pt) f.append(el("p", o.descricao_pt));
+      if (o.imagem) {
+        const cap = el("figcaption"), url = o.foto_url || o.pagina_url;
+        const cc = (o.licenca || "").match(/^CC[ -](BY(?:-SA)?)[ -](\d\.\d)/i);
+        const license = cc ? "https://creativecommons.org/licenses/" + cc[1].toLowerCase() + "/" + cc[2] + "/" :
+          /^CC0/.test(o.licenca) ? "https://creativecommons.org/publicdomain/zero/1.0/" : url;
+        cap.append("Foto: ", link(o.credito || "não identificado", url), " · Fonte: ", el("span", origem(url)), " · Licença da foto: ", link(o.licenca || "sem licença", license));
+        // A licença da foto não cobre a obra fotografada: o aviso aparece em todas as imagens.
+        cap.append(el("div", "Direitos da obra: não verificados. A licença acima vale para a foto, não para a obra.", "unlinked"));
+        if (o.restricoes) cap.append(el("div", "Nota da pesquisa: " + o.restricoes, "sub"));
+        f.append(cap);
+      }
+      d.append(f);
+    }
+  }
+  // Arquivadas: retrato, promo ou palestra. Ficam fora de imagens, miniaturas e do filtro, mas o crédito continua visível.
+  secao(d, "Imagens arquivadas (não exibidas)", (a.imagens_arquivadas || []).map(x => [
+    el("span", x.motivo + " · " + x.titulo), " · ", link(x.credito || "Fonte", x.foto_url), " · ", el("span", x.licenca || "sem licença"),
+    ...(x.restricoes ? [el("div", x.restricoes, "sub")] : [])
+  ]));
+  secao(d, "Vínculos institucionais", a.vinculos.filter(matchesAudit).map(v => {
+    const years = [...new Set([v.ano_inicio, v.ano_fim].filter(Boolean))].join("–");
+    const title = el("span", v.inst + " — " + v.relacao + (years ? " (" + years + ")" : ""));
+    const evidence = el("div", null, "evidence");
+    evidence.dataset.status = v.verificacao;
+    evidence.append(link(v.verificacao || "pendente", v.url), document.createTextNode(v.nota || ""));
+    const profile = el("div", (v.perfil_fonte || "").replaceAll("_"," "), "sub");
+    return [title, profile, evidence];
+  }));
+  if (a.site) secao(d, "Site", [link(a.site, /^https?:/i.test(a.site) ? a.site : "https://" + a.site)]);
+  c.append(e, d, marcar(a, marcaEl)); return c;
+}
+let vis = 0;
+function contar() {
+  const n = dados.filter((a) => minha(a.id).decisao).length;
+  const fim = modo === "local" ? `${n} já decididos por você · as decisões ficam só neste navegador até você baixar o CSV`
+    : modo === "equipe" ? `${n} já decididos por você · ${dados.filter((a) => doArtista(a.id).length).length} com decisão de alguém da equipe`
+    : "decisões da equipe não carregadas";
+  $("conta").textContent = `${vis} de ${dados.length} registros · ${dados.filter(a => a.tipo === "Individual").length} individuais · ${dados.filter(a => a.tipo === "Coletivo").length} coletivos no cadastro original · ${fim}`;
+}
+function lista() {
+  const t = limpo($("q").value).split(/\s+/).filter(Boolean), s = $("fs").value, p = $("fp").value, k = $("ft").value, m = $("fm").value;
+  const r = dados.filter((a) => (!$("photos").checked || a._photos) &&
+    (!$("infra").value || $("infra").value === a._infra ||
+      ($("infra").value === "other" && !a.n_universidades && a._infra === "confirmed") ||
+      ($("infra").value === "university" && a.n_universidades > 0)) &&
+    ((!$("docs").checked && !$("audit").value) || a.vinculos.some(matchesAudit)) && (!s || a.status === s) && (!p || a.pais === p) && (!k || a.tipo === k) && passaDecisao(a.id, m) && t.every((x) => a._t.includes(x)));
+  vis = r.length;
+  graficoFontes(r);
+  const abertos = new Set([...document.querySelectorAll("#lista details[open]")].map((d) => d.dataset.id));
+  pintores.clear();
+  $("lista").replaceChildren(...(r.length ? r.map((a) => {
+    const d = el("details"), h = el("summary"), marcaEl = el("span", null, "dec");
+    const pintaResumo = () => { marcaEl.textContent = resumoDecisao(a.id); }; pintores.set(a.id, [pintaResumo]); pintaResumo();
+    h.append(el("span", a.nome, "n"), el("span", [a.natureza, a.pais, a.nasc && `${a.nasc}${a.morte ? "–" + a.morte : ""}`].filter(Boolean).join(", "), "sub"), el("span", ROT[a.status], a.status === "sem_referencia" ? "bad" : "sub"), el("span", `${a.refs.length} ref.`, "sub"), marcaEl);
+    if (a._photos) {
+      const thumb = el("img", null, "thumb");
+      thumb.src = a.obras[0].imagem;
+      thumb.loading = "lazy";
+      thumb.alt = "";
+      h.firstChild.prepend(thumb);
+      h.firstChild.append(el("span", a._photos === 1 ? "1 imagem" : a._photos + " imagens", "photo-count"));
+    }
+    if (a.sem_vinculo_registrado) h.children[1].append(el("div", "Sem vínculo registrado", "unlinked"));
+    d.dataset.id = a.id;
+    d.open = $("photos").checked || abertos.has(a.id);
+    const montar = () => { if (d.open && d.children.length === 1) d.append(corpo(a, marcaEl)); };
+    d.append(h); d.addEventListener("toggle", montar); montar(); return d;
+  }) : [el("p", "Nenhum artista com esses filtros.", "vazio")]));
+  $("soConfirmados").setAttribute("aria-pressed", String($("audit").value === "confirmado"));
+  contar();
+}
+function opcoes(id, todos, pares) { $(id).append(...[["", todos], ...pares].map(([v, t]) => new Option(t, v))); $(id).onchange = lista; }
+$("q").oninput = lista;
+// Liga/desliga o mesmo filtro do select "verificação dos vínculos": ligado = confirmado; desligado = volta ao valor anterior.
+$("soConfirmados").onclick = () => {
+  if ($("audit").value === "confirmado") $("audit").value = anteriorAudit;
+  else { anteriorAudit = $("audit").value; $("audit").value = "confirmado"; }
+  lista();
+};
+function baixarCSV(arquivo, colunas, linhas) {
+  const c = (s) => { s = String(s ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
+  const u = URL.createObjectURL(new Blob(["\ufeff" + colunas + "\r\n" + linhas.map((l) => l.map(c).join(",")).join("\r\n")], { type: "text/csv" }));
+  const a = el("a"); a.href = u; a.download = arquivo; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+}
+$("exp").onclick = () => baixarCSV("diligencia.csv", "artist_id,nome,decisao,nota",
+  dados.filter((a) => marcas[a.id] && (marcas[a.id].decisao || marcas[a.id].nota)).map((a) => [a.id, a.nome, marcas[a.id].decisao, marcas[a.id].nota]));
+// Só exporta a equipe depois de uma leitura bem-sucedida, para não entregar dados velhos como atuais.
+$("expTeam").onclick = async () => {
+  if (!await sincronizar()) return;
+  const nomes = new Map(dados.map((a) => [a.id, a.nome]));
+  baixarCSV("diligencia-equipe.csv", "artist_id,nome,reviewer,decisao,nota,updated_at",
+    equipe.decisions.map((d) => [d.artist_id, nomes.get(d.artist_id), d.reviewer, d.decisao, d.nota, d.updated_at]));
+};
+$("refresh").onclick = async () => { if (await sincronizar() && !document.activeElement?.matches("textarea")) lista(); };
+const emSegundoPlano = () => { if (document.visibilityState === "visible" && (modo === "equipe" || modo === "erro")) sincronizar(); };
+window.addEventListener("focus", emSegundoPlano);
+document.addEventListener("visibilitychange", emSegundoPlano);
+setInterval(emSegundoPlano, 30000);
+window.addEventListener("beforeunload", (e) => { if (rascunhos.size || salvando.size) e.preventDefault(); });
+loadData("revisao", "localReview").then((j) => {
+  const params = new URLSearchParams(location.search);
+  $("photos").checked = params.has("imagens");
+  $("photos").onchange = lista;
+  $("docs").onchange = lista;
+  opcoes("infra", "toda a infraestrutura", [["other","outra instituição confirmada, sem universidade confirmada"],["university","universidade confirmada"],["unlinked","sem vínculo registrado"],["unconfirmed","sem vínculo confirmado entre os registrados"],["confirmed","com vínculo confirmado"]]);
+  opcoes("audit", "verificação dos vínculos", ["confirmado","parcial","contradito","pendente"].map(v => [v,v]));
+  dados = j.artistas;
+  dados.forEach(a => {
+    a._photos = a.obras.filter(o => o.imagem).length;
+    a._infra = a.sem_vinculo_registrado ? "unlinked" : a.vinculos.some(v => v.verificacao === "confirmado") ? "confirmed" : "unconfirmed";
+    a.obras.sort((x,y) => Number(!!y.imagem) - Number(!!x.imagem));
+  });
+  dados.forEach((a) => { a._t = limpo([a.nome, a.pais, a.bio, a.nota, ...a.vinculos.map((v) => v.inst), ...a.obras.map((o) => o.titulo)].join(" ")); });
+  const u = (k) => [...new Set(dados.map((a) => a[k]).filter(Boolean))].sort((x, y) => x.localeCompare(y, "pt")).map((x) => [x, x]);
+  opcoes("fs", "todas as referências", Object.entries(ROT)); opcoes("fp", "todos os países", u("pais")); opcoes("ft", "todos os tipos", u("tipo"));
+  $("fm").onchange = lista; opcoesDecisao(); repintar();
+  lista();
+  abrirFontes(params.has("fontes"));
+  for (const d of document.querySelectorAll("details")) {
+    if (params.has("imagens") || d.dataset.id === params.get("id")) d.open = true;
+    if (d.dataset.id === params.get("id")) d.scrollIntoView({block:"center"});
+  }
+  sincronizar();
+}).catch((e) => { $("lista").append(el("p", `Não foi possível carregar data/revisao.json (${e.message}). Gere os dados novamente com export_site.py.`, "bad")); });
+</script>
+</body>
+</html>

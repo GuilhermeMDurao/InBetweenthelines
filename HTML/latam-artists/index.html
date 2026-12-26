@@ -1,0 +1,2548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Artists × Institutions</title>
+  <link rel="stylesheet" href="https://use.typekit.net/tcq6wxe.css" />
+  <style>
+    :root {
+      --ink: #111;
+      --mute: #c8c8c8;
+      --paper: #fff;
+      --font: "elza", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 13px;
+      line-height: 1.4;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      padding: 10px 24px 8px;
+      gap: 4px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 18px;
+      min-height: 28px;
+      position: relative;
+      z-index: 30;
+    }
+
+    .menu {
+      position: relative;
+      min-width: 140px;
+      max-width: 240px;
+    }
+
+    .menu-trigger {
+      appearance: none;
+      width: 100%;
+      font: inherit;
+      color: var(--ink);
+      background: var(--paper);
+      border: 0;
+      border-bottom: 1px solid var(--ink);
+      padding: 4px 22px 4px 4px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .menu-trigger.search-field {
+      cursor: text;
+      padding-right: 4px;
+    }
+
+    .menu-trigger::placeholder {
+      color: var(--mute);
+      opacity: 1;
+    }
+
+    .menu-trigger:focus {
+      outline: none;
+    }
+
+    .menu-chevron {
+      position: absolute;
+      right: 2px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 10px;
+      height: 6px;
+      pointer-events: none;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23111'/%3E%3C/svg%3E")
+        no-repeat center;
+    }
+
+    .menu.is-open .menu-chevron {
+      transform: translateY(-50%) rotate(180deg);
+    }
+
+    /* painel estilo Are.na: lista arejada, divisores finos, hover suave */
+    .menu-panel {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: max(100%, 240px);
+      max-height: 340px;
+      overflow: auto;
+      background: var(--paper);
+      border: 1px solid var(--ink);
+      z-index: 40;
+      padding: 6px 0;
+    }
+
+    .menu.is-open .menu-panel {
+      display: block;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      text-align: left;
+      padding: 10px 14px;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+
+    .menu-item:hover,
+    .menu-item.is-active,
+    .menu-item.is-selected {
+      background: #f2f2f2;
+    }
+
+    .menu-item-mark {
+      flex: 0 0 20px;
+      width: 20px;
+      height: 20px;
+      border: 1px solid var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .menu-item-mark.is-all {
+      border-style: dashed;
+      opacity: 0.55;
+    }
+
+    .menu-item-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .menu-item-meta {
+      flex: 0 0 auto;
+      font-size: 10px;
+      opacity: 0.45;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .menu-sep {
+      height: 1px;
+      background: var(--mute);
+      margin: 6px 0;
+    }
+
+    .menu-empty {
+      padding: 12px 14px;
+      opacity: 0.45;
+    }
+
+    select.country-filter-native {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      width: 0;
+      height: 0;
+    }
+
+    .meta {
+      text-align: center;
+      opacity: 0.45;
+      font-size: 11px;
+    }
+
+    .info-btn {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+      font-style: italic;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .info-btn:hover,
+    .info-btn:focus-visible {
+      background: #f2f2f2;
+      outline: none;
+    }
+
+    .info-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .info-modal.is-open {
+      display: flex;
+    }
+
+    .info-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .info-modal-dialog {
+      position: relative;
+      width: min(720px, 100%);
+      max-height: min(84vh, 900px);
+      overflow: auto;
+      background: var(--paper);
+      border: 1px solid var(--ink);
+      padding: 28px 28px 32px;
+      z-index: 1;
+    }
+
+    .info-modal-close {
+      position: sticky;
+      top: 0;
+      float: right;
+      margin: -8px -8px 8px 12px;
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .info-modal-close:hover {
+      background: #f2f2f2;
+    }
+
+    .info-modal-dialog h2 {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 14px;
+      letter-spacing: 0.01em;
+      clear: both;
+    }
+
+    .info-modal-dialog h3 {
+      font-size: 12px;
+      font-weight: 700;
+      margin: 22px 0 8px;
+    }
+
+    .info-modal-dialog p {
+      margin: 0 0 10px;
+      opacity: 0.92;
+    }
+
+    .info-modal-dialog ul {
+      margin: 0 0 12px;
+      padding-left: 1.2em;
+    }
+
+    .info-modal-dialog li {
+      margin: 0 0 8px;
+    }
+
+    .info-modal-dialog a {
+      color: var(--ink);
+      text-underline-offset: 2px;
+    }
+
+    .info-modal-dialog table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 11px;
+    }
+
+    .info-modal-dialog th,
+    .info-modal-dialog td {
+      border-top: 1px solid var(--mute);
+      border-bottom: 1px solid var(--mute);
+      text-align: left;
+      padding: 7px 8px;
+      vertical-align: top;
+    }
+
+    .info-modal-dialog th {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .info-modal-dialog td:nth-child(2) {
+      white-space: nowrap;
+      width: 4.5em;
+    }
+
+    .viz-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    svg.viz {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+    }
+
+    .rail {
+      fill: none;
+      stroke: var(--mute);
+      stroke-width: 1;
+      stroke-dasharray: 4 5;
+    }
+
+    .guide-lat-mean {
+      fill: none;
+      stroke: #e11;
+      stroke-width: 1;
+      stroke-dasharray: 5 4;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 280ms ease;
+    }
+
+    .guide-lat-mean.is-visible {
+      opacity: 1;
+    }
+
+    .guide-overall {
+      opacity: 0;
+      transition: opacity 280ms ease;
+      pointer-events: none;
+    }
+
+    .guide-overall.is-visible {
+      opacity: 1;
+    }
+
+    .guide-overall line {
+      stroke: var(--ink);
+      stroke-width: 1;
+    }
+
+    .guide-overall text {
+      fill: var(--ink);
+      font-family: inherit;
+      font-size: 11px;
+    }
+
+    .lane-label {
+      fill: var(--ink);
+      font-family: inherit;
+      font-size: 11px;
+      pointer-events: none;
+    }
+
+    .country-label {
+      fill: var(--ink);
+      font-family: inherit;
+      font-size: 11px;
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    .node {
+      fill: var(--paper);
+      stroke: var(--mute);
+      stroke-width: 1.2;
+      cursor: pointer;
+      opacity: 0.72;
+      pointer-events: all;
+      transition: fill 120ms ease, stroke 120ms ease, stroke-width 120ms ease, opacity 120ms ease;
+    }
+
+    .node:hover,
+    .artist-group:hover .node {
+      opacity: 1;
+      stroke: var(--ink);
+    }
+
+    .viz.is-active .node { opacity: 0.22; }
+
+    .viz.is-active .node:hover,
+    .viz.is-active .artist-group:hover .node {
+      opacity: 0.55;
+      stroke: var(--ink);
+    }
+
+    .viz.is-active .node.active {
+      opacity: 1;
+      fill: var(--paper);
+      stroke: var(--ink);
+      stroke-width: 2.2;
+    }
+
+    .viz.is-active .node.active:hover,
+    .viz.is-active .artist-group:hover .node.active {
+      opacity: 1;
+    }
+
+    .link-solid {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1.15;
+      pointer-events: none;
+    }
+
+    .hull {
+      fill: var(--ink);
+      fill-opacity: 0.07;
+      stroke: var(--ink);
+      stroke-width: 1;
+      stroke-dasharray: 5 4;
+      pointer-events: none;
+    }
+
+    .name-label {
+      fill: var(--ink);
+      font-family: inherit;
+      font-size: 11px;
+      pointer-events: none;
+    }
+
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 10;
+      background: var(--paper);
+      border: 1px solid var(--ink);
+      padding: 6px 8px;
+      font-size: 11px;
+      display: none;
+      max-width: 320px;
+    }
+
+    .error { padding: 24px 0; }
+    .coverage-controls { display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:center; align-items:center; font-size:12px; }
+    .coverage-controls a { color:inherit; text-underline-offset:3px; }
+    .coverage-controls select { color:inherit; font:inherit; background:var(--paper); border:1px solid var(--mute); padding:4px 6px; }
+    .node.unlinked, .viz.is-active .node.unlinked.active { fill:#b54a24; stroke:#8b3617; }
+    .unlinked-key::before { content:""; display:inline-block; margin-right:5px; background:#b54a24; width:9px; height:9px; border-radius:50%; }
+    .meta { opacity:1; color:#595959; }
+    .analysis { margin:14px 0 0; border-top:1px solid var(--mute); font-size:12px; }
+    .analysis > summary { cursor:pointer; padding:8px 0; font-weight:600; }
+    .analysis h3 { font-size:12px; margin:16px 0 6px; }
+    .analysis p { margin:4px 0; color:#595959; }
+    .analysis-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:0 24px; }
+    .analysis ol { margin:0; padding-left:20px; }
+    .analysis li { margin:0 0 6px; }
+    .analysis .rank-label { display:flex; justify-content:space-between; gap:8px; }
+    .analysis .rank-bar { display:block; height:6px; background:var(--ink); }
+    .analysis li ul { margin:4px 0; }
+    .analysis-scroll { overflow-x:auto; }
+    .analysis table { width:100%; border-collapse:collapse; text-align:left; }
+    .view-switch { display:inline-flex; border:1px solid var(--ink); }
+    .view-switch button, .network-tools button { font:inherit; color:var(--ink); background:var(--paper); border:0; padding:4px 12px; cursor:pointer; }
+    .view-switch button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
+    [hidden] { display:none !important; }
+    body > .topbar, body > .coverage-controls, body > .meta { flex-shrink:0; }
+    .network-view { flex:1 0 auto; display:flex; flex-direction:column; gap:6px; }
+    .network-tools { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-size:11px; color:#595959; }
+    .network-tools button { border:1px solid var(--mute); min-width:32px; min-height:28px; }
+    .network-view canvas { display:block; width:100%; height:max(320px, calc(100vh - 210px)); height:max(320px, calc(100svh - 210px)); cursor:grab; touch-action:none; }
+    .network-view canvas.dragging { cursor:grabbing; }
+    .network-view canvas:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
+    #net-tooltip .sub { opacity:0.6; margin-top:2px; }
+    .network-list summary { cursor:pointer; padding:6px 0; font-weight:600; }
+    .network-list [data-list] { max-height:320px; overflow:auto; }
+    .network-list h3 { font-size:12px; margin:10px 0 4px; }
+    .network-list ul { list-style:none; }
+    .network-list button { font:inherit; color:inherit; background:none; border:0; padding:2px 0; text-decoration:underline; cursor:pointer; }
+    .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    @media (max-width:600px) {
+      body { padding:10px 12px 8px; }
+      .topbar { padding-right:30px; }
+      .network-view canvas { height:65vh; height:65svh; }
+    }
+    .coex-key { display:inline-flex; align-items:center; gap:4px; }
+    .coex-key i { width:10px; height:10px; border-radius:50%; }
+    .coex-note { font-size:11px; color:#595959; }
+    #coex-svg { display:block; width:100%; height:max(420px, calc(100svh - 260px)); flex-shrink:0; cursor:grab; touch-action:none; user-select:none; }
+    #coex-svg [data-node], #coex-svg [data-edge] { cursor:pointer; }
+    #coex-svg:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
+    #coex-detail { font-size:12px; }
+    #coex-detail ul, #coex-list ul { list-style:none; }
+    #coex-detail button, #coex-detail a { font:inherit; color:inherit; background:none; border:0; padding:0; text-decoration:underline; cursor:pointer; }
+    #coex-list section { margin-bottom:10px; font-size:12px; }
+    .analysis th, .analysis td { padding:3px 8px 3px 0; border-bottom:1px solid var(--mute); }
+    .multi-bar { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 8px; font-size:11px; flex-shrink:0; }
+    .multi-bar button { font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--mute); padding:3px 8px; min-height:26px; cursor:pointer; }
+    .multi-bar #multi-clear { border-color:var(--ink); }
+    #multi-names { display:contents; }
+    .guide-label { fill:#e11; font-family:inherit; font-size:11px; pointer-events:none; paint-order:stroke; stroke:var(--paper); stroke-width:3px; stroke-linejoin:round; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <select id="country-filter" class="country-filter-native" aria-hidden="true" tabindex="-1">
+      <option value="">All Countries</option>
+    </select>
+
+    <div class="menu" id="country-menu" data-menu="country">
+      <button type="button" class="menu-trigger" id="country-trigger" aria-haspopup="listbox" aria-expanded="false">
+        All Countries
+      </button>
+      <span class="menu-chevron" aria-hidden="true"></span>
+      <div class="menu-panel" id="country-panel" role="listbox"></div>
+    </div>
+
+    <div class="menu menu-search" id="artist-menu" data-menu="artist">
+      <input
+        id="search-artist"
+        class="menu-trigger search-field"
+        type="search"
+        placeholder="Search artist"
+        autocomplete="off"
+        aria-label="Search artist"
+        aria-autocomplete="list"
+      />
+      <div class="menu-panel" id="artist-panel" role="listbox"></div>
+    </div>
+
+    <div class="menu menu-search" id="institution-menu" data-menu="institution">
+      <input
+        id="search-institution"
+        class="menu-trigger search-field"
+        type="search"
+        placeholder="Search institution"
+        autocomplete="off"
+        aria-label="Search institution"
+        aria-autocomplete="list"
+      />
+      <div class="menu-panel" id="institution-panel" role="listbox"></div>
+    </div>
+
+    <button
+      type="button"
+      class="info-btn"
+      id="info-btn"
+      aria-haspopup="dialog"
+      aria-controls="info-modal"
+      aria-expanded="false"
+      title="About the verification process"
+    >i</button>
+  </div>
+  <div class="coverage-controls">
+    <div class="view-switch" role="group" aria-label="View">
+      <button type="button" id="view-map" aria-pressed="true">Map</button>
+      <button type="button" id="view-network" aria-pressed="false">Network</button>
+      <button type="button" id="view-coex" aria-pressed="false">Co-exhibitions</button>
+    </div>
+    <label id="multi-toggle"><input type="checkbox" id="multi-select" aria-controls="multi-bar"> Select multiple artists</label>
+    <select id="connection" aria-label="Infrastructure links">
+      <option value="">All entries</option>
+      <option value="other">Other links confirmed, no university confirmed</option>
+      <option value="university">University link confirmed</option>
+      <option value="unlinked">No recorded link</option>
+      <option value="unconfirmed">Links awaiting confirmation</option>
+      <option value="confirmed">At least one confirmed link</option>
+    </select>
+    <label><input type="checkbox" id="verified-only"> Confirmed links only</label>
+    <label><input type="checkbox" id="hide-unconfirmed-artists"> Hide unconfirmed artists and collectives</label>
+    <label><input type="checkbox" id="documentary"> Institutional and academic sources only</label>
+    <span class="unlinked-key" id="unlinked-count"></span>
+    <a href="revisao.html" id="record">Review records</a>
+    <a href="revisao.html?imagens=1">Images</a>
+    <a href="revisao.html?fontes=1">Evidence sources</a>
+  </div>
+  <div class="multi-bar" id="multi-bar" role="group" aria-label="Selected artists" hidden>
+    <strong id="multi-count" role="status"></strong>
+    <span id="multi-names"></span>
+    <button type="button" id="multi-clear">Clear selection</button>
+  </div>
+  <p class="meta" id="meta"></p>
+  <div class="viz-wrap"><div id="root"></div></div>
+  <section class="network-view" id="network-view" aria-label="Network" hidden>
+    <div class="network-tools">
+      <button type="button" id="net-zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="net-zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" id="net-reset">Fit view</button>
+      <span id="net-summary"></span>
+      <span>Circles: artists and collectives. Squares: institutions, larger with more connections. One line per pair.</span>
+    </div>
+    <canvas id="net-canvas" tabindex="0" role="img" aria-label="Network of records and institutions. Arrow keys move, plus and minus zoom, 0 fits, Escape clears the selection. The list below gives the same content as text."></canvas>
+    <p class="sr-only" id="net-status" role="status"></p>
+    <details class="network-list" id="net-list"><summary>Network as a text list</summary><div data-list></div></details>
+  </section>
+  <section class="network-view" id="coex-view" aria-label="Co-exhibitions" hidden>
+    <div class="network-tools">
+      <button type="button" id="coex-zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="coex-zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" id="coex-reset">Fit view</button>
+      <strong id="coex-summary"></strong>
+      <span class="coex-key"><i style="background:#2a78d6"></i>Global North</span>
+      <span class="coex-key"><i style="background:#e0662f"></i>Global South</span>
+      <span class="coex-key"><i style="background:#8a8a8a"></i>International or unclassified</span>
+    </div>
+    <p class="coex-note">Institutions only. A line means the same artist or collective has a confirmed exhibition at both; thicker lines and stronger pull mean more distinct names shared. It is not a collaboration between the institutions or between artists. Distance is layout proximity, not kilometres, and the space between separate groups means nothing. Exhibitions only, whatever their date; other roles are excluded. The country filter selects artists by their country, not institutions.</p>
+    <p class="coex-note" id="coex-scale"></p>
+    <p id="coex-empty" hidden></p>
+    <svg id="coex-svg" tabindex="0" role="group" aria-label="Co-exhibition network of institutions. Arrow keys move, plus and minus zoom, 0 fits, Escape clears. The list below gives the same content as text."></svg>
+    <div id="coex-detail"></div>
+    <p class="sr-only" id="coex-status" role="status"></p>
+    <details class="network-list" id="coex-list"><summary>Co-exhibitions as a text list</summary><div data-list></div></details>
+  </section>
+  <div id="infra-analysis"></div>
+  <div class="tooltip" id="tooltip"></div>
+  <div class="tooltip" id="net-tooltip"></div>
+
+  <div class="info-modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-modal-title" hidden>
+    <div class="info-modal-backdrop" data-close-info></div>
+    <div class="info-modal-dialog" tabindex="-1">
+      <button type="button" class="info-modal-close" data-close-info aria-label="Close">×</button>
+      <h2 id="info-modal-title">About the records</h2>
+      <p id="coverage"></p>
+      <p>The roster includes entries still under review, including projects, events and works originally listed as collectives. Records with no institutional link remain searchable.</p>
+      <p>Orange points mark entries without a recorded institutional link. The coverage filter uses the full register. “Confirmed links only” hides unconfirmed connections while keeping artists visible.</p>
+      <p>University links use the institution’s recorded type. A museum or lab at a university counts under its own type. The source filter includes institutional and academic publishers and specialist archives. A university biography can describe activity elsewhere.</p>
+      <p>Multiple roles at one institution share one line. Counts refer to records. A person can have multiple roles or degrees at one institution. Curating and directing are separate. International institutions share the upper area and are excluded from regional percentages.</p>
+      <p><a href="revisao.html">Review sources, relationships and images</a></p>
+    </div>
+  </div>
+
+  <script src="load-data.js"></script>
+  <script src="network.js"></script>
+  <script src="coexhibitions.js"></script>
+  <script>
+    const LABEL_W = 132;
+    const PAD_R = 48;
+    const NODE = 9;
+    const INST = 8;
+    const COLLIDE_PAD = 1; // espaço vertical entre bolinhas
+    const INST_PAD = 1.5; // espaço vertical entre quadrados
+    const GAP_X = 0; // sem padding lateral entre nós do mesmo país
+    const COUNTRY_GAP = 16; // gap only between different countries
+    const HEIGHT = 660;
+
+    const COUNTRY_EN = {
+      Alemanha: "Germany",
+      Argentina: "Argentina",
+      Áustria: "Austria",
+      Brasil: "Brazil",
+      Canadá: "Canada",
+      Chile: "Chile",
+      Colômbia: "Colombia",
+      "Costa Rica": "Costa Rica",
+      Cuba: "Cuba",
+      "El Salvador": "El Salvador",
+      Espanha: "Spain",
+      "Estados Unidos": "United States",
+      França: "France",
+      Guatemala: "Guatemala",
+      Internacional: "International",
+      Israel: "Israel",
+      Itália: "Italy",
+      México: "Mexico",
+      Nicarágua: "Nicaragua",
+      Noruega: "Norway",
+      Panamá: "Panama",
+      "Países Baixos": "Netherlands",
+      "Porto Rico": "Puerto Rico",
+      "Reino Unido": "United Kingdom",
+      Suíça: "Switzerland",
+      Uruguai: "Uruguay",
+      Venezuela: "Venezuela",
+    };
+
+    function countryLabel(name) {
+      if (!name) return "—";
+      return COUNTRY_EN[name] || name;
+    }
+
+    const TIPO_EN = {
+      universidade: "university",
+      museu: "museum",
+      laboratorio: "laboratory",
+      premio: "prize",
+      festival: "festival",
+      associacao: "association",
+      espaco_de_arte: "art space",
+      arquivo: "archive",
+    };
+
+    function tipoLabel(tipo) {
+      if (!tipo) return "";
+      return TIPO_EN[tipo] || tipo.replaceAll("_", " ");
+    }
+    const Y_NORTH_TOP = 18;
+    const Y_NORTH_BOTTOM = 140;
+    const Y_ARTISTS_TOP = 158;
+    const Y_ARTISTS_BOTTOM = 420;
+    const Y_SOUTH_TOP = 440;
+    const Y_SOUTH_BOTTOM = 640;
+    const ARTIST_ROWS = 5;
+
+    function countryTokens(value) {
+      return String(value || "")
+        .split("/")
+        .map((p) => p.trim())
+        .filter(Boolean);
+    }
+
+    function primaryCountry(artist) {
+      return countryTokens(artist.country)[0] || "—";
+    }
+
+    function matchesCountry(artistCountry, selected) {
+      if (!selected) return true;
+      return countryTokens(artistCountry).includes(selected);
+    }
+
+    function shortLabel(text, max = 28) {
+      const s = String(text || "");
+      return s.length > max ? `${s.slice(0, max - 1)}…` : s;
+    }
+
+    function buildIndexes(links) {
+      const byArtist = new Map();
+      const byInstitution = new Map();
+      for (const link of links) {
+        if (!byArtist.has(link.artistId)) byArtist.set(link.artistId, []);
+        byArtist.get(link.artistId).push(link);
+        if (!byInstitution.has(link.institutionId)) byInstitution.set(link.institutionId, []);
+        byInstitution.get(link.institutionId).push(link);
+      }
+      return { byArtist, byInstitution };
+    }
+
+    function institutionKey(id, nodes) {
+      if (nodes.has(`norte:${id}`)) return `norte:${id}`;
+      return `sul:${id}`;
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function clamp(v, a, b) {
+      return Math.max(a, Math.min(b, v));
+    }
+
+    function extent(values, fallback = [0, 1]) {
+      const nums = values.filter((v) => v != null && Number.isFinite(v));
+      if (!nums.length) return fallback;
+      const lo = Math.min(...nums);
+      const hi = Math.max(...nums);
+      return lo === hi ? [lo - 1, hi + 1] : [lo, hi];
+    }
+
+    function railYs(top, bottom, count) {
+      if (count <= 1) return [(top + bottom) / 2];
+      return Array.from({ length: count }, (_, i) => top + ((bottom - top) * i) / (count - 1));
+    }
+
+    function collide(nodes, radius, iterations = 40) {
+      for (let iter = 0; iter < iterations; iter++) {
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const a = nodes[i];
+            const b = nodes[j];
+            let dx = b.x - a.x;
+            let dy = b.y - a.y;
+            let dist = Math.hypot(dx, dy) || 0.01;
+            const min = radius * 2;
+            if (dist < min) {
+              const push = ((min - dist) / dist) * 0.5;
+              dx *= push;
+              dy *= push;
+              // prefer horizontal separation for same-lat stacks
+              a.x -= dx;
+              b.x += dx;
+              a.y -= dy * 0.25;
+              b.y += dy * 0.25;
+            }
+          }
+        }
+      }
+      return nodes;
+    }
+
+    /** Empacota itens em linhas horizontais centradas. */
+    function packHorizontalRows(items, { left, right, top, bottom, size, gapX, gapY, cols: colsOpt, rows: rowsOpt, sortFn }) {
+      const sorted = [...items].sort(sortFn);
+      const innerW = Math.max(right - left, size);
+      const n = sorted.length;
+      let cols;
+      let rows;
+      if (rowsOpt) {
+        rows = Math.max(1, rowsOpt);
+        cols = Math.max(1, Math.ceil(n / rows));
+      } else {
+        const autoCols = Math.max(
+          1,
+          Math.floor((innerW + gapX) / (size + Math.max(gapX, 0.0001)))
+        );
+        cols = Math.max(1, colsOpt || autoCols);
+        rows = Math.max(1, Math.ceil(n / cols));
+      }
+      const contentH = rows * size + Math.max(rows - 1, 0) * gapY;
+      const availH = Math.max(bottom - top, size);
+      let y0 = top + Math.max(0, (availH - contentH) / 2);
+      if (y0 + contentH > bottom) y0 = Math.max(top, bottom - contentH);
+
+      const contentW = cols * size + Math.max(cols - 1, 0) * gapX;
+      const x0 = left + Math.max(0, (innerW - contentW) / 2);
+
+      return sorted.map((item, i) => {
+        const row = Math.floor(i / cols);
+        const col = i % cols;
+        return {
+          item,
+          x: x0 + col * (size + gapX) + size / 2,
+          y: y0 + row * (size + gapY) + size / 2,
+          row,
+          col,
+        };
+      });
+    }
+
+    /** Institutions: colunas por país (lon); Y pelo centroide de latitude do país. */
+    function placeInstitutions(items, width, top, bottom) {
+      const left = LABEL_W + 24;
+      const right = width - PAD_R;
+      const pad = 10;
+      const gapY = INST_PAD;
+      const countryGap = COUNTRY_GAP;
+      const availW = Math.max(right - left, INST);
+      const bandTop = top + pad;
+      const bandBot = bottom - pad;
+      const bandH = Math.max(bandBot - bandTop, INST);
+
+      const groups = new Map();
+      for (const item of items) {
+        const c = item.country || "—";
+        if (!groups.has(c)) groups.set(c, []);
+        groups.get(c).push(item);
+      }
+
+      const countries = [...groups.entries()]
+        .map(([country, list]) => {
+          const lon =
+            list.reduce((s, d) => s + (d.lon ?? 0), 0) / Math.max(list.length, 1);
+          const lat =
+            list.reduce((s, d) => s + (d.lat ?? 0), 0) / Math.max(list.length, 1);
+          return { country, list, lon, lat };
+        })
+        .sort(
+          (a, b) =>
+            a.lon - b.lon ||
+            b.list.length - a.list.length ||
+            a.country.localeCompare(b.country, "pt")
+        );
+
+      const [latLo, latHi] = extent(
+        countries.map((c) => c.lat),
+        [0, 1]
+      );
+
+      const meta = countries.map(({ country, list, lat, lon }) => {
+        const sorted = [...list].sort((a, b) =>
+          a.name.localeCompare(b.name, "pt")
+        );
+        const n = sorted.length;
+        const cols = Math.max(1, Math.ceil(Math.sqrt(n)));
+        const rows = Math.ceil(n / cols);
+        const w = cols * INST + Math.max(cols - 1, 0) * GAP_X;
+        const h = rows * INST + Math.max(rows - 1, 0) * gapY;
+        return { country, list: sorted, cols, rows, n, w, h, lat, lon };
+      });
+
+      const contentW =
+        meta.reduce((s, m) => s + m.w, 0) +
+        countryGap * Math.max(meta.length - 1, 0);
+      const placed = [];
+      let cursor = left + Math.max(0, (availW - contentW) / 2);
+
+      for (const m of meta) {
+        // latitude alta → mais acima na faixa
+        const t =
+          latHi === latLo ? 0.5 : (latHi - m.lat) / (latHi - latLo);
+        const travel = Math.max(bandH - m.h, 0);
+        let y0 = bandTop + t * travel;
+        y0 = clamp(y0, bandTop, bandBot - m.h);
+
+        m.list.forEach((item, i) => {
+          const col = i % m.cols;
+          const row = Math.floor(i / m.cols);
+          placed.push({
+            item,
+            country: m.country,
+            x: cursor + col * (INST + GAP_X) + INST / 2,
+            y: y0 + row * (INST + gapY) + INST / 2,
+          });
+        });
+
+        cursor += m.w + countryGap;
+      }
+
+      for (const n of placed) {
+        n.x = clamp(n.x, left + INST / 2, right - INST / 2);
+        n.y = clamp(n.y, top + INST / 2, bottom - INST / 2);
+      }
+      return { placed, latLo, latHi, countries: meta.map((m) => m.country) };
+    }
+
+    /** Artistas em grid por país, com COUNTRY_GAP entre países. */
+    function placeArtists(items, widthHint) {
+      const width = Math.max(widthHint, 320);
+      const left = LABEL_W + 24;
+      const right = width - PAD_R;
+      const midX = (left + right) / 2;
+      const midY = (Y_ARTISTS_TOP + Y_ARTISTS_BOTTOM) / 2;
+      const gapX = GAP_X;
+      const gapY = COLLIDE_PAD;
+      const countryGap = COUNTRY_GAP;
+      const top = Y_ARTISTS_TOP + 8;
+      const bottom = Y_ARTISTS_BOTTOM - 8;
+      const bandH = Math.max(bottom - top, NODE);
+      const availW = Math.max(right - left, NODE);
+
+      const groups = new Map();
+      for (const item of items) {
+        const c = primaryCountry(item);
+        if (!groups.has(c)) groups.set(c, []);
+        groups.get(c).push(item);
+      }
+
+      const countries = [...groups.entries()]
+        .sort(
+          (a, b) =>
+            b[1].length - a[1].length || a[0].localeCompare(b[0], "pt")
+        )
+        .map(([country]) => country);
+
+      const meta = countries.map((country) => {
+        const list = [...groups.get(country)].sort((a, b) =>
+          a.name.localeCompare(b.name, "pt")
+        );
+        const n = list.length;
+        const rows = Math.min(ARTIST_ROWS, Math.max(1, n));
+        const cols = Math.max(1, Math.ceil(n / rows));
+        const w = cols * NODE + Math.max(cols - 1, 0) * gapX;
+        const h = rows * NODE + Math.max(rows - 1, 0) * gapY;
+        return { country, list, cols, rows, w, h };
+      });
+
+      const contentW =
+        meta.reduce((s, m) => s + m.w, 0) +
+        countryGap * Math.max(meta.length - 1, 0);
+      let cursor = left + Math.max(0, (availW - contentW) / 2);
+      const placed = [];
+
+      for (const m of meta) {
+        const y0 = top + Math.max(0, (bandH - m.h) / 2);
+        m.list.forEach((item, i) => {
+          const col = i % m.cols;
+          const row = Math.floor(i / m.cols);
+          placed.push({
+            item,
+            country: m.country,
+            x: cursor + col * (NODE + gapX) + NODE / 2,
+            y: y0 + row * (NODE + gapY) + NODE / 2,
+            offsetX: 0,
+            offsetY: 0,
+          });
+        });
+        cursor += m.w + countryGap;
+      }
+
+      for (const p of placed) {
+        p.x = clamp(p.x, left + NODE / 2, right - NODE / 2);
+        p.y = clamp(p.y, top + NODE / 2, bottom - NODE / 2);
+        p.offsetX = p.x - midX;
+        p.offsetY = p.y - midY;
+      }
+
+      return {
+        placed,
+        labels: [],
+        countries,
+        midX,
+        midY,
+        width,
+      };
+    }
+
+    function convexHull(points) {
+      const pts = points
+        .map((p) => ({ x: p.x, y: p.y }))
+        .sort((a, b) => (a.x === b.x ? a.y - b.y : a.x - b.x));
+      if (pts.length <= 1) return pts;
+      const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+      const lower = [];
+      for (const p of pts) {
+        while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+        lower.push(p);
+      }
+      const upper = [];
+      for (let i = pts.length - 1; i >= 0; i--) {
+        const p = pts[i];
+        while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+        upper.push(p);
+      }
+      upper.pop();
+      lower.pop();
+      return lower.concat(upper);
+    }
+
+    function padHull(hull, pad) {
+      if (hull.length === 0) return [];
+      if (hull.length === 1) {
+        const p = hull[0];
+        return [
+          { x: p.x - pad, y: p.y },
+          { x: p.x, y: p.y - pad },
+          { x: p.x + pad, y: p.y },
+          { x: p.x, y: p.y + pad },
+        ];
+      }
+      if (hull.length === 2) {
+        const [a, b] = hull;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = (dy / len) * pad;
+        const ny = (-dx / len) * pad;
+        return [
+          { x: a.x + nx, y: a.y + ny },
+          { x: b.x + nx, y: b.y + ny },
+          { x: b.x - nx, y: b.y - ny },
+          { x: a.x - nx, y: a.y - ny },
+        ];
+      }
+      // offset uniforme nas normais (leque limpo, como no mockup)
+      const n = hull.length;
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        const prev = hull[(i - 1 + n) % n];
+        const cur = hull[i];
+        const next = hull[(i + 1) % n];
+        const e1x = cur.x - prev.x;
+        const e1y = cur.y - prev.y;
+        const e2x = next.x - cur.x;
+        const e2y = next.y - cur.y;
+        const l1 = Math.hypot(e1x, e1y) || 1;
+        const l2 = Math.hypot(e2x, e2y) || 1;
+        // normal externa (polígono CCW)
+        const n1x = e1y / l1;
+        const n1y = -e1x / l1;
+        const n2x = e2y / l2;
+        const n2y = -e2x / l2;
+        let nx = n1x + n2x;
+        let ny = n1y + n2y;
+        const len = Math.hypot(nx, ny) || 1;
+        out.push({
+          x: cur.x + (nx / len) * pad,
+          y: cur.y + (ny / len) * pad,
+        });
+      }
+      return out;
+    }
+
+    function viewportWidth() {
+      const wrap = document.querySelector(".viz-wrap");
+      const w = wrap ? wrap.clientWidth : 0;
+      return Math.max(w || window.innerWidth - 48, 320);
+    }
+
+    function populateCountryFilter(artists) {
+      const select = document.getElementById("country-filter");
+      const panel = document.getElementById("country-panel");
+      const trigger = document.getElementById("country-trigger");
+      const set = new Set();
+      for (const a of artists) for (const t of countryTokens(a.country)) set.add(t);
+      const countries = [...set].sort((a, b) =>
+        countryLabel(a).localeCompare(countryLabel(b), "en")
+      );
+
+      select.innerHTML = "";
+      const all = document.createElement("option");
+      all.value = "";
+      all.textContent = "All Countries";
+      select.appendChild(all);
+      for (const c of countries) {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = countryLabel(c);
+        select.appendChild(opt);
+      }
+
+      panel.innerHTML = "";
+      panel.appendChild(
+        menuItemEl({
+          value: "",
+          label: "All Countries",
+          mark: "·",
+          markClass: "is-all",
+          selected: true,
+        })
+      );
+      panel.appendChild(menuSepEl());
+      for (const c of countries) {
+        const label = countryLabel(c);
+        panel.appendChild(
+          menuItemEl({
+            value: c,
+            label,
+            mark: (label[0] || "?").toUpperCase(),
+          })
+        );
+      }
+      trigger.textContent = "All Countries";
+    }
+
+    function menuItemEl({ value, label, mark, markClass = "", meta = "", selected = false, id = "" }) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "menu-item" + (selected ? " is-selected" : "");
+      btn.dataset.value = value;
+      if (id) btn.dataset.id = id;
+      btn.setAttribute("role", "option");
+
+      const markEl = document.createElement("span");
+      markEl.className = "menu-item-mark" + (markClass ? ` ${markClass}` : "");
+      markEl.textContent = mark || (label[0] || "?").toUpperCase();
+      btn.appendChild(markEl);
+
+      const labelEl = document.createElement("span");
+      labelEl.className = "menu-item-label";
+      labelEl.textContent = label;
+      btn.appendChild(labelEl);
+
+      if (meta) {
+        const metaEl = document.createElement("span");
+        metaEl.className = "menu-item-meta";
+        metaEl.textContent = meta;
+        btn.appendChild(metaEl);
+      }
+      return btn;
+    }
+
+    function menuSepEl() {
+      const sep = document.createElement("div");
+      sep.className = "menu-sep";
+      sep.setAttribute("role", "separator");
+      return sep;
+    }
+
+    function normalizeSearch(s) {
+      return String(s || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function closeAllMenus(except = null) {
+      for (const menu of document.querySelectorAll(".menu.is-open")) {
+        if (except && menu === except) continue;
+        menu.classList.remove("is-open");
+        const t = menu.querySelector(".menu-trigger");
+        if (t) t.setAttribute("aria-expanded", "false");
+      }
+    }
+
+    function openMenu(menu) {
+      closeAllMenus(menu);
+      menu.classList.add("is-open");
+      const t = menu.querySelector(".menu-trigger");
+      if (t) t.setAttribute("aria-expanded", "true");
+    }
+
+    function filterItems(items, query, getLabel) {
+      const q = normalizeSearch(query);
+      if (!q) return items.slice(0, 40);
+      return items
+        .map((it) => {
+          const label = normalizeSearch(getLabel(it));
+          const name = normalizeSearch(it.name);
+          let score = 0;
+          if (name === q || label === q) score = 3;
+          else if (name.startsWith(q) || label.startsWith(q)) score = 2;
+          else if (name.includes(q) || label.includes(q)) score = 1;
+          return { it, score };
+        })
+        .filter((x) => x.score > 0)
+        .sort(
+          (a, b) =>
+            b.score - a.score || a.it.name.localeCompare(b.it.name, "pt")
+        )
+        .slice(0, 40)
+        .map((x) => x.it);
+    }
+
+    function fillSearchPanel(panel, items, { getLabel, getMark, getMeta, getId }) {
+      panel.innerHTML = "";
+      if (!items.length) {
+        const empty = document.createElement("div");
+        empty.className = "menu-empty";
+        empty.textContent = "No results";
+        panel.appendChild(empty);
+        return;
+      }
+      items.forEach((it, i) => {
+        if (i > 0 && i % 8 === 0) panel.appendChild(menuSepEl());
+        panel.appendChild(
+          menuItemEl({
+            value: getLabel(it),
+            label: getLabel(it),
+            mark: getMark(it),
+            meta: getMeta ? getMeta(it) : "",
+            id: getId(it),
+          })
+        );
+      });
+    }
+
+    // Regra única do "Hide unconfirmed artists and collectives": com o checkbox ligado, só status "aprovado" fica visível.
+    function hiddenByReviewStatus(a) {
+      return document.getElementById("hide-unconfirmed-artists").checked && a.status_revisao !== "aprovado";
+    }
+
+    // Set by render(): on the Map with multiple selection on, the artist list offers only what is drawn.
+    const artistSearch = { multi: () => false, visible: () => true, selected: () => false };
+
+    function setupMenus(data) {
+      const select = document.getElementById("country-filter");
+      const countryMenu = document.getElementById("country-menu");
+      const countryTrigger = document.getElementById("country-trigger");
+      const countryPanel = document.getElementById("country-panel");
+      const artistMenu = document.getElementById("artist-menu");
+      const artistInput = document.getElementById("search-artist");
+      const artistPanel = document.getElementById("artist-panel");
+      const instMenu = document.getElementById("institution-menu");
+      const instInput = document.getElementById("search-institution");
+      const instPanel = document.getElementById("institution-panel");
+
+      const allArtists = [...data.artists].sort((a, b) =>
+        a.name.localeCompare(b.name, "pt")
+      );
+      const allInst = [...data.institutions.norte, ...data.institutions.sul].sort(
+        (a, b) => a.name.localeCompare(b.name, "pt")
+      );
+
+      function syncCountryUI() {
+        const val = select.value;
+        countryTrigger.textContent = val ? countryLabel(val) : "All Countries";
+        for (const item of countryPanel.querySelectorAll(".menu-item")) {
+          item.classList.toggle("is-selected", item.dataset.value === val);
+        }
+      }
+
+      countryTrigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (countryMenu.classList.contains("is-open")) closeAllMenus();
+        else openMenu(countryMenu);
+      });
+
+      countryPanel.addEventListener("click", (e) => {
+        const item = e.target.closest(".menu-item");
+        if (!item) return;
+        select.value = item.dataset.value || "";
+        syncCountryUI();
+        closeAllMenus();
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+
+      function refreshArtistPanel() {
+        const list = filterItems(
+          allArtists.filter((a) => !hiddenByReviewStatus(a) && (!artistSearch.multi() || artistSearch.visible(a))),
+          artistInput.value,
+          (a) => a.name
+        );
+        fillSearchPanel(artistPanel, list, {
+          getLabel: (a) => a.name,
+          getMark: (a) => (a.name[0] || "?").toUpperCase(),
+          getMeta: (a) => countryLabel(primaryCountry(a)),
+          getId: (a) => a.id,
+        });
+        for (const item of artistPanel.querySelectorAll(".menu-item[data-id]")) {
+          const on = artistSearch.multi() && artistSearch.selected(item.dataset.id);
+          item.classList.toggle("is-selected", on);
+          item.setAttribute("aria-selected", String(on));
+        }
+      }
+
+      function refreshInstPanel() {
+        const list = filterItems(
+          allInst,
+          instInput.value,
+          (i) => (i.country ? `${i.name} (${countryLabel(i.country)})` : i.name)
+        );
+        fillSearchPanel(instPanel, list, {
+          getLabel: (i) => (i.country ? `${i.name} (${countryLabel(i.country)})` : i.name),
+          getMark: (i) => (i.name[0] || "?").toUpperCase(),
+          getMeta: (i) => (i.region === "Indefinido" ? "—" : i.lane === "norte" ? "N" : "S"),
+          getId: (i) => i.id,
+        });
+      }
+
+      artistInput.addEventListener("focus", () => {
+        refreshArtistPanel();
+        openMenu(artistMenu);
+      });
+      artistInput.addEventListener("input", () => {
+        refreshArtistPanel();
+        openMenu(artistMenu);
+      });
+      artistPanel.addEventListener("click", (e) => {
+        const item = e.target.closest(".menu-item");
+        if (!item || !item.dataset.id) return;
+        artistInput.value = item.dataset.value || "";
+        closeAllMenus();
+        artistInput.dispatchEvent(
+          new CustomEvent("search-commit", { detail: { id: item.dataset.id } })
+        );
+      });
+      artistInput.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeAllMenus();
+          artistInput.blur();
+        }
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const first = artistPanel.querySelector(".menu-item[data-id]");
+          if (first) {
+            artistInput.value = first.dataset.value || "";
+            closeAllMenus();
+            artistInput.dispatchEvent(
+              new CustomEvent("search-commit", {
+                detail: { id: first.dataset.id },
+              })
+            );
+          }
+        }
+      });
+
+      instInput.addEventListener("focus", () => {
+        refreshInstPanel();
+        openMenu(instMenu);
+      });
+      instInput.addEventListener("input", () => {
+        refreshInstPanel();
+        openMenu(instMenu);
+      });
+      instPanel.addEventListener("click", (e) => {
+        const item = e.target.closest(".menu-item");
+        if (!item || !item.dataset.id) return;
+        instInput.value = item.dataset.value || "";
+        closeAllMenus();
+        instInput.dispatchEvent(
+          new CustomEvent("search-commit", { detail: { id: item.dataset.id } })
+        );
+      });
+      instInput.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeAllMenus();
+          instInput.blur();
+        }
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const first = instPanel.querySelector(".menu-item[data-id]");
+          if (first) {
+            instInput.value = first.dataset.value || "";
+            closeAllMenus();
+            instInput.dispatchEvent(
+              new CustomEvent("search-commit", {
+                detail: { id: first.dataset.id },
+              })
+            );
+          }
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".menu")) closeAllMenus();
+      });
+    }
+
+    // Rankings over the same records and links the graph is showing. Hover and pin never call this.
+    function renderAnalysis(data, artists, links) {
+      const TOP = 10;
+      let body = document.getElementById("analysis-body");
+      if (!body) {
+        // Built after the data loads; redraws replace only the body, so the panel stays open.
+        const panel = document.createElement("details");
+        panel.className = "analysis";
+        panel.innerHTML = '<summary>Infrastructure analysis</summary><div id="analysis-body"></div>';
+        document.getElementById("infra-analysis").appendChild(panel);
+        body = panel.lastChild;
+      }
+      body.replaceChildren();
+      const make = (tag, text, parent, className) => {
+        const el = document.createElement(tag);
+        if (text) el.textContent = text;
+        if (className) el.className = className;
+        parent.appendChild(el);
+        return el;
+      };
+      const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+      const unconfirmed = links.filter((l) => l.verificacao !== "confirmado").length;
+      make("p", `Scope: current filters. ${plural(artists.length, "record")} (artists and collective entries), ${plural(links.length, "relationship row")}${unconfirmed ? `, including ${unconfirmed} not confirmed (partial or contradicted)` : ", all confirmed"}. Search, hover and selection do not narrow these figures; all dates are pooled.`, body).id = "analysis-scope";
+      if (!links.length) {
+        make("p", "No relationships match the current filters.", body).id = "analysis-empty";
+        return;
+      }
+
+      // Codes the build script could not map fall into the north lane by default: not a classification.
+      const unmapped = new Set(Object.keys(data.meta.unknownInstitutionIso || {}));
+      const institutions = new Map([...data.institutions.norte, ...data.institutions.sul].map((i) => [i.id, i]));
+      const regionOf = (i) => unmapped.has(i.countryIso2) ? "Unclassified"
+        : i.region === "Norte Global" ? "Global North"
+        : i.region === "Sul Global" ? "Global South" : "Unclassified";
+
+      const byInstitution = new Map();
+      const byRecord = new Map();
+      for (const l of links) {
+        if (!byInstitution.has(l.institutionId)) byInstitution.set(l.institutionId, new Set());
+        byInstitution.get(l.institutionId).add(l.artistId);
+        if (!byRecord.has(l.artistId)) byRecord.set(l.artistId, new Set());
+        byRecord.get(l.artistId).add(l.institutionId);
+      }
+      const ranked = [...byInstitution].map(([id, records]) => ({ inst: institutions.get(id), count: records.size }))
+        .sort((a, b) => b.count - a.count || a.inst.name.localeCompare(b.inst.name));
+      const max = ranked[0].count;
+      const tieNote = (all, shown, parent) => {
+        if (all.length <= shown.length) return;
+        const cut = shown[shown.length - 1].count;
+        const hidden = all.slice(shown.length).filter((x) => x.count === cut).length;
+        if (hidden) make("p", `${hidden} more tied at ${cut}, not shown (alphabetical cut).`, parent);
+      };
+
+      make("h3", "Most connected institutions (distinct records)", body);
+      const grid = make("div", "", body, "analysis-grid");
+      for (const region of ["Global North", "Global South", "Unclassified"]) {
+        const all = ranked.filter((x) => regionOf(x.inst) === region);
+        const shown = all.slice(0, TOP);
+        const linked = new Set(links.filter((l) => regionOf(institutions.get(l.institutionId)) === region).map((l) => l.artistId));
+        const column = make("section", "", grid);
+        column.dataset.region = region;
+        make("h3", region === "Unclassified" ? "Unclassified (international or unmapped country)" : region, column);
+        make("p", `${plural(all.length, "institution")} · ${plural(linked.size, "linked record")}`, column);
+        if (!shown.length) { make("p", "None in the current filters.", column); continue; }
+        const list = make("ol", "", column);
+        for (const { inst, count } of shown) {
+          const item = make("li", "", list);
+          item.dataset.id = inst.id;
+          const label = make("div", "", item, "rank-label");
+          make("span", `${inst.name} (${countryLabel(inst.country)})`, label);
+          make("strong", String(count), label);
+          const bar = make("span", "", item, "rank-bar");
+          bar.style.width = `${(count / max) * 100}%`;
+          bar.setAttribute("aria-hidden", "true");
+        }
+        tieNote(all, shown, column);
+      }
+      make("p", "A record linked in more than one region counts in each.", body);
+
+      const recordNames = new Map(artists.map((a) => [a.id, a.name]));
+      const institutionName = (id) => institutions.get(id).name;
+      const pairSection = (parent, id, title, groups, nameOf, sharedName, unit) => {
+        const section = make("section", "", parent);
+        make("h3", title, section);
+        const sorted = [...groups].sort((x, y) => nameOf(x[0]).localeCompare(nameOf(y[0])));
+        const pairs = [];
+        sorted.forEach(([a, setA], i) => {
+          for (let j = i + 1; j < sorted.length; j++) {
+            const [b, setB] = sorted[j];
+            const shared = [...setA].filter((key) => setB.has(key));
+            if (shared.length) pairs.push({ a, b, shared, count: shared.length });
+          }
+        });
+        pairs.sort((x, y) => y.count - x.count);
+        if (!pairs.length) { make("p", "No overlapping pair in the current filters.", section); return; }
+        const shown = pairs.slice(0, TOP);
+        const list = make("ol", "", section);
+        list.id = id;
+        for (const pair of shown) {
+          const item = make("li", "", list);
+          item.dataset.a = pair.a;
+          item.dataset.b = pair.b;
+          const details = make("details", "", item);
+          make("summary", `${nameOf(pair.a)} × ${nameOf(pair.b)}: ${plural(pair.count, "shared " + unit)}`, details);
+          const ul = make("ul", "", details);
+          for (const name of pair.shared.map(sharedName).sort((x, y) => x.localeCompare(y))) make("li", name, ul);
+        }
+        tieNote(pairs, shown, section);
+      };
+      make("p", "Pairs below show overlap of recorded links, not statistical correlation, partnership or contact. Dates are ignored.", body);
+      const pairGrid = make("div", "", body, "analysis-grid");
+      pairSection(pairGrid, "analysis-institution-pairs", "Institution pairs sharing the most records", byInstitution,
+        institutionName, (id) => recordNames.get(id), "record");
+      pairSection(pairGrid, "analysis-pairs", "Record pairs sharing the most institutions", byRecord,
+        (id) => recordNames.get(id), institutionName, "institution");
+
+      make("h3", "Roles and concentration", body);
+      make("p", "A tie is one distinct record–institution combination within a role: repeated rows count once, and a combination can appear under several roles. Top share = the top institution’s ties ÷ all ties in that role.", body);
+      const roles = [
+        ["formacao", "Education"], ["circulacao", "Circulation"], ["base_institucional", "Institutional base"],
+        ["financiamento", "Funding"], ["construiu_infra", "Built infrastructure"],
+        ["curadoria", "Curating"], ["reconhecimento", "Recognition"],
+      ];
+      const table = make("table", "", make("div", "", body, "analysis-scroll"));
+      table.id = "analysis-roles";
+      const header = make("tr", "", make("thead", "", table));
+      for (const text of ["Role", "Ties", "Institutions", "Top institution", "Top share"]) make("th", text, header).scope = "col";
+      const tbody = make("tbody", "", table);
+      for (const [role, label] of roles) {
+        const groups = new Map();
+        for (const l of links) {
+          if (l.papelInfra !== role) continue;
+          if (!groups.has(l.institutionId)) groups.set(l.institutionId, new Set());
+          groups.get(l.institutionId).add(l.artistId);
+        }
+        const total = [...groups.values()].reduce((sum, set) => sum + set.size, 0);
+        const top = Math.max(0, ...[...groups.values()].map((set) => set.size));
+        const leaders = [...groups].filter(([, set]) => set.size === top).map(([id]) => institutionName(id)).sort((x, y) => x.localeCompare(y));
+        const row = make("tr", "", tbody);
+        row.dataset.role = role;
+        make("th", label, row).scope = "row";
+        make("td", String(total), row);
+        make("td", String(groups.size), row);
+        const leader = make("td", !total ? "—" : leaders.length > 1 ? `${leaders.length} tied at ${top}` : `${leaders[0]} (${top})`, row);
+        if (leaders.length > 1) leader.title = leaders.join("; ");
+        make("td", total ? `${(100 * top / total).toFixed(1)}%${leaders.length > 1 ? " each" : ""}` : "—", row);
+      }
+    }
+
+    function render(data) {
+      const root = document.getElementById("root");
+      const select = document.getElementById("country-filter");
+      const searchArtist = document.getElementById("search-artist");
+      const searchInst = document.getElementById("search-institution");
+      const tip = document.getElementById("tooltip");
+      const { byArtist } = buildIndexes(data.links || []);
+      let pinned = null;
+      // Map-only multiple selection. Survives redraws; ids hidden by a filter are dropped, never restored.
+      const multiToggle = document.getElementById("multi-select");
+      const multiIds = new Set();
+      const actions = {
+        restoreMulti: null,
+        selectArtist: null,
+        selectInstitution: null,
+      };
+
+      const documentary = document.getElementById("documentary");
+      const verifiedOnly = document.getElementById("verified-only");
+      const hideUnconfirmed = document.getElementById("hide-unconfirmed-artists");
+      const connection = document.getElementById("connection");
+      const record = document.getElementById("record");
+      function showRecord(a) {
+        record.href = a ? "revisao.html?id=" + encodeURIComponent(a.id) : "revisao.html";
+        record.textContent = a ? "Open record · " + a.name : "Review records";
+      }
+      function category(a) {
+        if (a.sem_vinculo_registrado) return "unlinked";
+        return byArtist.get(a.id).some(l => l.verificacao === "confirmado") ? "confirmed" : "unconfirmed";
+      }
+      function inCategory(a) {
+        if (connection.value === "other") return !a.universidade_confirmada && category(a) === "confirmed";
+        if (connection.value === "university") return a.universidade_confirmada;
+        return !connection.value || category(a) === connection.value;
+      }
+      // Registro de revisão (status_revisao, vindo de data/revisao.json via o grafo): só "aprovado" fica visível quando ligado.
+      function hiddenAsUnconfirmed(a) {
+        return hiddenByReviewStatus(a);
+      }
+      function filteredArtists() {
+        return data.artists.filter((a) => matchesCountry(a.country, select.value) && inCategory(a) && !hiddenAsUnconfirmed(a));
+      }
+
+      const artistById = new Map(data.artists.map((a) => [a.id, a]));
+      // Open record points at one artist only when exactly one is selected.
+      function showMultiRecord() {
+        showRecord(multiIds.size === 1 ? artistById.get([...multiIds][0]) : null);
+      }
+      function renderMultiBar() {
+        const onMap = !document.querySelector(".viz-wrap").hidden;
+        document.getElementById("multi-toggle").hidden = !onMap;
+        document.getElementById("multi-bar").hidden = !onMap || !multiToggle.checked;
+        document.getElementById("multi-count").textContent = multiIds.size
+          ? `${multiIds.size} selected`
+          : "Click circles or search to add artists";
+        document.getElementById("multi-clear").hidden = !multiIds.size;
+        const names = document.getElementById("multi-names");
+        names.innerHTML = "";
+        for (const id of multiIds) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.dataset.id = id;
+          b.textContent = artistById.get(id).name + " ×";
+          b.setAttribute("aria-label", "Remove " + artistById.get(id).name + " from selection");
+          b.addEventListener("click", (e) => {
+            e.stopPropagation();
+            actions.selectArtist(id, { toggle: true });
+          });
+          names.appendChild(b);
+        }
+      }
+      artistSearch.multi = () => multiToggle.checked && !document.querySelector(".viz-wrap").hidden;
+      artistSearch.visible = (a) => filteredArtists().includes(a);
+      artistSearch.selected = (id) => multiIds.has(id);
+
+      function showTip(html, x, y) {
+        tip.innerHTML = html;
+        tip.style.display = "block";
+        const pad = 12;
+        let left = x + pad;
+        let top = y + pad;
+        tip.style.left = "0px";
+        tip.style.top = "0px";
+        const r = tip.getBoundingClientRect();
+        if (left + r.width > window.innerWidth - 8) left = x - r.width - pad;
+        if (top + r.height > window.innerHeight - 8) top = y - r.height - pad;
+        tip.style.left = `${left}px`;
+        tip.style.top = `${top}px`;
+      }
+
+      function hideTip() {
+        tip.style.display = "none";
+      }
+
+      const networkView = document.getElementById("network-view");
+      const network = createNetwork({
+        canvas: document.getElementById("net-canvas"),
+        tooltip: document.getElementById("net-tooltip"),
+        statusEl: document.getElementById("net-status"),
+        listEl: document.getElementById("net-list"),
+        lang: "en",
+        unlinkedColor: "#b54a24",
+        onSelect: (hit) => { if (!networkView.hidden) showRecord(hit && hit.kind === "artist" ? hit.data : null); },
+      });
+
+      const coexView = document.getElementById("coex-view");
+      const coex = createCoexhibitions({
+        svg: document.getElementById("coex-svg"),
+        tooltip: document.getElementById("net-tooltip"),
+        detailEl: document.getElementById("coex-detail"),
+        listEl: document.getElementById("coex-list"),
+        statusEl: document.getElementById("coex-status"),
+        emptyEl: document.getElementById("coex-empty"),
+        countryLabel,
+      });
+
+      // The view is kept in the address (#network, #coexhibitions) so Back, Forward and reload return to it.
+      const VIEWS = { map: "", network: "#network", coex: "#coexhibitions" };
+      const viewFromHash = () => Object.keys(VIEWS).find((k) => VIEWS[k] === location.hash) || "map";
+
+      function setView(view) {
+        for (const key of Object.keys(VIEWS)) document.getElementById("view-" + key).setAttribute("aria-pressed", String(key === view));
+        const showNetwork = view === "network";
+        const showCoex = view === "coex";
+        document.querySelector(".viz-wrap").hidden = view !== "map";
+        networkView.hidden = !showNetwork;
+        coexView.hidden = !showCoex;
+        // These summarise every role, so they stay out of the exhibitions-only view.
+        for (const id of ["meta", "unlinked-count", "infra-analysis"]) document.getElementById(id).hidden = showCoex;
+        hideTip();
+        renderMultiBar();
+        network.setActive(showNetwork);
+        coex.setActive(showCoex);
+        if (showCoex) showRecord(null);
+        if (showNetwork && !network.supported) {
+          document.getElementById("net-list").open = true;
+          document.getElementById("net-summary").textContent = "Canvas is unavailable in this browser: use the text list.";
+        }
+        if (view !== "map") return;
+        // Só redesenha se a janela mudou enquanto o mapa estava oculto; assim a seleção do mapa se mantém.
+        if (window.innerWidth !== drawnWidth) draw();
+        else if (multiToggle.checked && pinned?.kind !== "institution") showMultiRecord();
+        else showRecord(pinned && pinned.kind === "artist" ? data.artists.find((a) => a.id === pinned.id) : null);
+      }
+
+      function goToView(view) {
+        if (view === viewFromHash()) return;
+        history.pushState(null, "", VIEWS[view] || location.pathname + location.search);
+        setView(view);
+      }
+
+      let drawnWidth = 0;
+
+      function draw() {
+        drawnWidth = window.innerWidth;
+        root.innerHTML = "";
+        hideTip();
+        pinned = null;
+
+        showRecord(null);
+        const artists = filteredArtists();
+        document.getElementById("unlinked-count").textContent =
+          artists.filter(a => a.sem_vinculo_registrado).length + " with no recorded link";
+        const norte = data.institutions.norte;
+        const sul = data.institutions.sul;
+        const widthHint = viewportWidth();
+        const artistPack = placeArtists(artists, widthHint);
+        const width = artistPack.width;
+
+
+        const ids = new Set(artists.map(a => a.id));
+        const linksShown = data.links.filter(l => ids.has(l.artistId) &&
+          (!(verifiedOnly.checked || documentary.checked) || l.verificacao === "confirmado") &&
+          (!documentary.checked || l.perfil_fonte === "institucional_ou_acadêmica"));
+        const activeLinks = buildIndexes(linksShown).byArtist;
+        renderAnalysis(data, artists, linksShown);
+        const counts = network.setData({
+          artists,
+          institutions: [...norte, ...sul],
+          links: linksShown,
+          unmappedIso: Object.keys(data.meta.unknownInstitutionIso || {}),
+        });
+        const shared = coex.setData({
+          artists,
+          institutions: [...norte, ...sul],
+          links: linksShown,
+          unmappedIso: Object.keys(data.meta.unknownInstitutionIso || {}),
+        });
+        document.getElementById("coex-summary").textContent =
+          `${shared.institutions} institutions · ${shared.edges} links · ${shared.entries} artists and collectives · ${shared.groups} separate groups · ${shared.venues - shared.institutions} more institutions with an exhibition but no link`;
+        document.getElementById("coex-scale").textContent = shared.edges
+          ? `Current sample only, not a census of exhibitions. Circle size: weighted eigenvector centrality over the whole graph (radius = 3.5 + 12 × score ÷ top score). ${shared.leading < shared.institutions ? `Only the group with the strongest connections can score above zero (${shared.leading} institutions here); the other ${shared.institutions - shared.leading} are drawn at minimum size, which does not rank them as unimportant.` : ""}`
+          : "";
+        document.getElementById("net-summary").textContent =
+          `${counts.records} records · ${counts.institutions} institutions · ${counts.edges} connections`;
+        document.getElementById("meta").textContent =
+          `${artists.length} entries · ${new Set(linksShown.map(l => l.artistId)).size} linked · ${new Set(linksShown.map(l => l.institutionId)).size} linked institutions · ${linksShown.length} links · ${linksShown.filter(l => l.verificacao === "confirmado").length} confirmed`;
+
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("class", "viz");
+        svg.setAttribute("viewBox", `0 0 ${width} ${HEIGHT}`);
+        svg.setAttribute("width", String(width));
+        svg.setAttribute("height", String(HEIGHT));
+        svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+        svg.style.width = "100%";
+        svg.style.height = "auto";
+        svg.style.maxWidth = "100%";
+
+        const add = (tag, attrs = {}, parent = svg) => {
+          const el = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+          parent.appendChild(el);
+          return el;
+        };
+
+        // latitude rails
+        for (const y of railYs(Y_NORTH_TOP, Y_NORTH_BOTTOM, 4)) {
+          add("line", { class: "rail", x1: LABEL_W, y1: y, x2: width - PAD_R, y2: y });
+        }
+        for (const y of railYs(Y_SOUTH_TOP, Y_SOUTH_BOTTOM, 4)) {
+          add("line", { class: "rail", x1: LABEL_W, y1: y, x2: width - PAD_R, y2: y });
+        }
+
+        add("text", { class: "lane-label", x: 0, y: (Y_NORTH_TOP + Y_NORTH_BOTTOM) / 2 + 4 })
+          .textContent = "Global North + international / unassigned institutions";
+        add("text", { class: "lane-label", x: 0, y: (Y_ARTISTS_TOP + Y_ARTISTS_BOTTOM) / 2 })
+          .textContent = "Artists";
+        add("text", { class: "lane-label", x: 0, y: (Y_SOUTH_TOP + Y_SOUTH_BOTTOM) / 2 + 4 })
+          .textContent = "Global South institutions";
+
+        const hullLayer = add("g", { class: "hulls" });
+        const guideLayer = add("g", { class: "guides" });
+        const linkLayer = add("g", { class: "links" });
+        const instLayer = add("g", { class: "institutions" });
+        const artistLayer = add("g", { class: "artists" });
+        const labelLayer = add("g", { class: "labels" });
+
+        const northPack = placeInstitutions(norte, width, Y_NORTH_TOP, Y_NORTH_BOTTOM);
+        const southPack = placeInstitutions(sul, width, Y_SOUTH_TOP, Y_SOUTH_BOTTOM);
+
+        const nodes = new Map();
+
+        function addSquare(placed, lane) {
+          const { item, x, y } = placed;
+          const key = `${lane}:${item.id}`;
+          const el = add("rect", {
+            class: "node institution",
+            x: x - INST / 2,
+            y: y - INST / 2,
+            width: INST,
+            height: INST,
+          }, instLayer);
+          nodes.set(key, { el, x, y, homeX: x, homeY: y, item, lane });
+          el.addEventListener("pointerenter", (e) => {
+            const lat = item.lat != null ? item.lat.toFixed(2) : "—";
+            const tipo = item.tipo ? ` · ${tipoLabel(item.tipo)}` : "";
+            showTip(
+              `<strong>${item.name}</strong><br>${countryLabel(item.country)}${tipo}<br>lat ${lat}`,
+              e.clientX,
+              e.clientY
+            );
+          });
+          el.addEventListener("pointerleave", hideTip);
+          el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            pinInstitution(item.id);
+          });
+        }
+
+        function addCircle(placed) {
+          const { item, x, y, country, offsetX, offsetY } = placed;
+          const key = `artistas:${item.id}`;
+          // área clicável = círculo visual (r = NODE/2), sem hitbox maior
+          const g = add("g", {
+            class: "artist-group",
+            transform: `translate(${x},${y})`,
+          }, artistLayer);
+          const el = add("circle", {
+            class: item.sem_vinculo_registrado ? "node artist unlinked" : "node artist",
+            "aria-label": item.name + (item.sem_vinculo_registrado ? " · No recorded link" : ""),
+            cx: 0,
+            cy: 0,
+            r: NODE / 2,
+          }, g);
+          nodes.set(key, {
+            el,
+            group: g,
+            x,
+            y,
+            homeX: x,
+            homeY: y,
+            offsetX: offsetX ?? 0,
+            offsetY: offsetY ?? 0,
+            item,
+            country: country || primaryCountry(item),
+            lane: "artistas",
+          });
+          el.addEventListener("pointerenter", (e) => {
+            const life = item.birth
+              ? `${item.birth}${item.death ? `–${item.death}` : "–"}`
+              : "";
+            showTip(
+              `<strong>${item.name}</strong><br>${countryLabel(item.country)}${item.sem_vinculo_registrado ? " · No recorded link" : ""}${life ? ` · ${life}` : ""}`,
+              e.clientX,
+              e.clientY
+            );
+          });
+          el.addEventListener("pointerleave", hideTip);
+          el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            pinArtist(item.id, { toggle: true });
+          });
+        }
+
+        for (const p of northPack.placed) addSquare(p, "norte");
+        for (const p of southPack.placed) addSquare(p, "sul");
+        for (const p of artistPack.placed) addCircle(p);
+
+        let layoutAnim = null;
+        let overallGuide = null;
+        const layoutMidX =
+          artistPack.midX ?? (LABEL_W + 24 + width - PAD_R) / 2;
+
+        function placeArtist(node, x, y) {
+          node.x = x;
+          node.y = y;
+          node.group.setAttribute("transform", `translate(${x},${y})`);
+        }
+
+        function placeInstitution(node, x, y = node.y) {
+          node.x = x;
+          node.y = y;
+          node.el.setAttribute("x", x - INST / 2);
+          node.el.setAttribute("y", y - INST / 2);
+        }
+
+        function easeOutCubic(t) {
+          return 1 - Math.pow(1 - t, 3);
+        }
+
+        function artistNodes() {
+          return [...nodes.values()].filter((n) => n.lane === "artistas");
+        }
+
+        function institutionNodes() {
+          return [...nodes.values()].filter(
+            (n) => n.lane === "norte" || n.lane === "sul"
+          );
+        }
+
+        /**
+         * Artistas ficam no lugar; instituições ligadas vão ao centro do artista.
+         */
+        /**
+         * Artistas e instituições ficam no lugar; só o highlight/linhas mudam.
+         */
+        function targetsForSelection(selectedId) {
+          const selected = nodes.get(`artistas:${selectedId}`);
+          const artistTargets = new Map(
+            artistNodes().map((n) => [n.item.id, { x: n.homeX, y: n.homeY }])
+          );
+          const instTargets = new Map(
+            institutionNodes().map((n) => [
+              `${n.lane}:${n.item.id}`,
+              { x: n.homeX, y: n.homeY },
+            ])
+          );
+          if (!selected) {
+            return { artistTargets, labelTargets: [], instTargets };
+          }
+          return { artistTargets, labelTargets: [], instTargets };
+        }
+
+        function homeTargets() {
+          const artistTargets = new Map(
+            artistNodes().map((n) => [n.item.id, { x: n.homeX, y: n.homeY }])
+          );
+          const instTargets = new Map(
+            institutionNodes().map((n) => [
+              `${n.lane}:${n.item.id}`,
+              { x: n.homeX, y: n.homeY },
+            ])
+          );
+          return { artistTargets, labelTargets: [], instTargets };
+        }
+
+        function animateLayout(
+          artistTargets,
+          labelTargets,
+          instTargets,
+          { duration = 750, onFrame, onDone } = {}
+        ) {
+          if (layoutAnim) cancelAnimationFrame(layoutAnim);
+          const all = artistNodes();
+          const insts = institutionNodes();
+          const artistStarts = new Map(all.map((n) => [n.item.id, { x: n.x, y: n.y }]));
+          const instStarts = new Map(
+            insts.map((n) => [`${n.lane}:${n.item.id}`, { x: n.x, y: n.y }])
+          );
+          const labelStarts = labelTargets.map((lab) => ({
+            el: lab.el,
+            x: parseFloat(lab.el.getAttribute("x")) || 0,
+            y: lab.y,
+          }));
+          const t0 = performance.now();
+
+          function frame(now) {
+            const t = Math.min(1, (now - t0) / duration);
+            const e = easeOutCubic(t);
+            for (const n of all) {
+              const from = artistStarts.get(n.item.id);
+              const to = artistTargets.get(n.item.id) || from;
+              placeArtist(
+                n,
+                from.x + (to.x - from.x) * e,
+                from.y + (to.y - from.y) * e
+              );
+            }
+            for (const n of insts) {
+              const key = `${n.lane}:${n.item.id}`;
+              const from = instStarts.get(key);
+              const to = instTargets.get(key) || from;
+              placeInstitution(
+                n,
+                from.x + (to.x - from.x) * e,
+                from.y + (to.y - from.y) * e
+              );
+            }
+            labelTargets.forEach((lab, i) => {
+              const from = labelStarts[i];
+              lab.el.setAttribute("x", from.x + (lab.x - from.x) * e);
+            });
+            if (onFrame) onFrame();
+            if (t < 1) layoutAnim = requestAnimationFrame(frame);
+            else {
+              layoutAnim = null;
+              if (onDone) onDone();
+            }
+          }
+          layoutAnim = requestAnimationFrame(frame);
+        }
+
+        function clearMeanLatLine() {
+          const line = guideLayer.querySelector(".guide-lat-mean");
+          if (!line) return;
+          line.classList.remove("is-visible");
+          let removed = false;
+          const remove = () => {
+            if (removed) return;
+            removed = true;
+            line.removeEventListener("transitionend", remove);
+            line.remove();
+          };
+          line.addEventListener("transitionend", remove);
+          setTimeout(remove, 360);
+        }
+
+        // Guide y for one artist's institutions (null when there are none).
+        function guideYFor(institutions) {
+          if (!institutions.length) return null;
+          const lats = institutions
+            .map((inst) => inst.item.lat)
+            .filter((v) => v != null && Number.isFinite(v));
+          let meanY;
+          if (lats.length === institutions.length && lats.length >= 2) {
+            const meanLat = lats.reduce((s, v) => s + v, 0) / lats.length;
+            const n = institutions.length;
+            const meanL = lats.reduce((s, v) => s + v, 0) / n;
+            const meanYy =
+              institutions.reduce((s, inst) => s + inst.y, 0) / n;
+            let num = 0;
+            let den = 0;
+            institutions.forEach((inst, i) => {
+              const dl = lats[i] - meanL;
+              num += dl * (inst.y - meanYy);
+              den += dl * dl;
+            });
+            meanY =
+              den !== 0 ? meanYy + (num / den) * (meanLat - meanL) : meanYy;
+          } else {
+            meanY =
+              institutions.reduce((s, inst) => s + inst.y, 0) /
+              institutions.length;
+          }
+
+          return meanY;
+        }
+
+        function showMeanLatLine(institutions) {
+          if (!institutions.length) {
+            clearMeanLatLine();
+            return;
+          }
+          const meanY = guideYFor(institutions);
+
+          let line = guideLayer.querySelector(".guide-lat-mean");
+          if (!line) {
+            line = add(
+              "line",
+              {
+                class: "guide-lat-mean",
+                x1: LABEL_W,
+                y1: meanY,
+                x2: width - PAD_R,
+                y2: meanY,
+              },
+              guideLayer
+            );
+          } else {
+            line.setAttribute("y1", String(meanY));
+            line.setAttribute("y2", String(meanY));
+            line.classList.remove("is-visible");
+          }
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => line.classList.add("is-visible"));
+          });
+        }
+
+        function median(values) {
+          if (!values.length) return null;
+          const s = [...values].sort((a, b) => a - b);
+          const mid = s.length >> 1;
+          return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+        }
+
+        // Same institution set as linkedInstitutionsFor, without relation bookkeeping.
+        function institutionsForArtist(artistId) {
+          const institutions = [];
+          const seen = new Set();
+          for (const link of activeLinks.get(artistId) || []) {
+            const key = institutionKey(link.institutionId, nodes);
+            const target = nodes.get(key);
+            if (!target || seen.has(key)) continue;
+            seen.add(key);
+            institutions.push(target);
+          }
+          return institutions;
+        }
+
+        // Overall guide: median of each visible artist's guide y (same scale, one vote per artist).
+        function overallGuideFor(visibleArtists) {
+          const ys = [];
+          for (const a of visibleArtists) {
+            const y = guideYFor(institutionsForArtist(a.id));
+            if (y != null) ys.push(y);
+          }
+          const y = median(ys);
+          return y == null ? null : { y, count: ys.length };
+        }
+
+        function clearOverallGuide() {
+          guideLayer.querySelector(".guide-overall")?.remove();
+        }
+
+        function showOverallGuide() {
+          clearOverallGuide();
+          if (!overallGuide) return;
+          const g = add("g", { class: "guide-overall" }, guideLayer);
+          add("line", {
+            x1: LABEL_W,
+            y1: overallGuide.y,
+            x2: width - PAD_R,
+            y2: overallGuide.y,
+          }, g);
+          add("text", {
+            x: width - PAD_R,
+            y: overallGuide.y - 6,
+            "text-anchor": "end",
+          }, g).textContent = `Overall median · n = ${overallGuide.count}`;
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => g.classList.add("is-visible"));
+          });
+        }
+
+        function clearFocus() {
+          svg.classList.remove("is-active");
+          for (const n of nodes.values()) n.el.classList.remove("active");
+          linkLayer.innerHTML = "";
+          hullLayer.innerHTML = "";
+          guideLayer.querySelectorAll(".guide-lat-mean[data-artist], .guide-tick").forEach((el) => el.remove());
+          clearMeanLatLine();
+          clearOverallGuide();
+          [...labelLayer.querySelectorAll(".name-label, .guide-label")].forEach((el) => el.remove());
+        }
+
+        function drawFocus(artistNode, institutions) {
+          clearOverallGuide();
+          linkLayer.innerHTML = "";
+          hullLayer.innerHTML = "";
+          [...labelLayer.querySelectorAll(".name-label")].forEach((el) => el.remove());
+
+          svg.classList.add("is-active");
+          for (const n of nodes.values()) n.el.classList.remove("active");
+          artistNode.el.classList.add("active");
+
+          for (const inst of institutions) {
+            inst.el.classList.add("active");
+            add("line", {
+              class: "link-solid",
+              x1: artistNode.x,
+              y1: artistNode.y,
+              x2: inst.x,
+              y2: inst.y,
+            }, linkLayer);
+          }
+
+          showMeanLatLine(institutions);
+
+          add("text", {
+            class: "name-label",
+            x: artistNode.x + 12,
+            y: artistNode.y - 10,
+          }, labelLayer).textContent = shortLabel(artistNode.item.name, 22);
+        }
+
+        // Union of the selected artists' rays and institutions, plus one mean guide per artist (same rule as a single selection).
+        function drawMulti() {
+          if (layoutAnim) cancelAnimationFrame(layoutAnim);
+          layoutAnim = null;
+          const home = homeTargets();
+          for (const n of artistNodes()) placeArtist(n, home.artistTargets.get(n.item.id).x, home.artistTargets.get(n.item.id).y);
+          pinned = null;
+          clearFocus();
+          guideLayer.innerHTML = "";
+          renderMultiBar();
+          showMultiRecord();
+          const chosen = [...multiIds].map((id) => nodes.get(`artistas:${id}`)).filter(Boolean);
+          if (!chosen.length) {
+            showOverallGuide();
+            return;
+          }
+          if (chosen.length === 1) {
+            drawFocus(chosen[0], linkedInstitutionsFor(chosen[0].item.id));
+            return;
+          }
+          svg.classList.add("is-active");
+          const guides = [];
+          const placedNames = [];
+          for (const artistNode of [...chosen].sort((a, b) => a.x - b.x)) {
+            const institutions = linkedInstitutionsFor(artistNode.item.id);
+            artistNode.el.classList.add("active");
+            for (const inst of institutions) {
+              inst.el.classList.add("active");
+              add("line", { class: "link-solid", "data-artist": artistNode.item.id, x1: artistNode.x, y1: artistNode.y, x2: inst.x, y2: inst.y }, linkLayer);
+            }
+            const name = shortLabel(artistNode.item.name, 22);
+            const x = artistNode.x + 12;
+            const w = name.length * 6.5;
+            let y = artistNode.y - 10;
+            while (placedNames.some((p) => Math.abs(p.y - y) < 12 && x < p.x + p.w && p.x < x + w)) y -= 12;
+            placedNames.push({ x, y, w });
+            add("text", { class: "name-label", x, y }, labelLayer).textContent = name;
+            const meanY = guideYFor(institutions);
+            if (meanY != null) guides.push({ y: meanY, name, id: artistNode.item.id });
+          }
+          // Labels are stacked at least 12px apart; a short tick ties a displaced label back to its line.
+          guides.sort((a, b) => a.y - b.y);
+          let last = -Infinity;
+          for (const guide of guides) {
+            guide.labelY = Math.max(guide.y, last + 12);
+            last = guide.labelY;
+          }
+          for (const guide of guides) {
+            add("line", { class: "guide-lat-mean is-visible", "data-artist": guide.id, x1: LABEL_W, y1: guide.y, x2: width - PAD_R, y2: guide.y }, guideLayer);
+            if (guide.labelY !== guide.y)
+              add("line", { class: "guide-lat-mean is-visible guide-tick", x1: width - PAD_R - 12, y1: guide.y, x2: width - PAD_R, y2: guide.labelY - 7 }, guideLayer);
+            add("text", { class: "guide-label", x: width, y: guide.labelY - 4, "text-anchor": "end" }, labelLayer).textContent = `Mean · ${guide.name}`;
+          }
+        }
+
+        function linkedInstitutionsFor(artistId) {
+          const institutions = [];
+          const seen = new Set();
+          const relations = new Map();
+          for (const link of activeLinks.get(artistId) || []) {
+            const key = institutionKey(link.institutionId, nodes);
+            const target = nodes.get(key);
+            if (!target) continue;
+            if (!relations.has(key)) relations.set(key, []);
+            if (link.relation) relations.get(key).push(link.relation);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            institutions.push(target);
+          }
+          for (const inst of institutions) {
+            const key = `${inst.lane}:${inst.item.id}`;
+            inst._relations = relations.get(key) || [];
+          }
+          return institutions;
+        }
+
+        function pinArtist(id, { force = false, toggle = false } = {}) {
+          if (multiToggle.checked) {
+            if (toggle && multiIds.has(id)) multiIds.delete(id);
+            else if (nodes.has(`artistas:${id}`)) multiIds.add(id);
+            drawMulti();
+            return;
+          }
+          if (!force && pinned && pinned.kind === "artist" && pinned.id === id) {
+            pinned = null;
+            showRecord(null);
+            clearFocus();
+            showOverallGuide();
+            const home = homeTargets();
+            animateLayout(home.artistTargets, home.labelTargets, home.instTargets, {
+              duration: 650,
+            });
+            return;
+          }
+
+          if (force && pinned && pinned.kind === "artist" && pinned.id === id) {
+            const artistNode = nodes.get(`artistas:${id}`);
+            const institutions = linkedInstitutionsFor(id);
+            if (artistNode) drawFocus(artistNode, institutions);
+            return;
+          }
+
+          pinned = { kind: "artist", id };
+          const artistNode = nodes.get(`artistas:${id}`);
+          if (!artistNode) return;
+          showRecord(artistNode.item);
+
+          const { artistTargets, labelTargets, instTargets } =
+            targetsForSelection(id);
+          const institutions = linkedInstitutionsFor(id);
+
+          for (const n of institutionNodes()) {
+            const key = `${n.lane}:${n.item.id}`;
+            if (!instTargets.has(key)) {
+              instTargets.set(key, { x: n.homeX, y: n.homeY });
+            }
+          }
+
+          animateLayout(artistTargets, labelTargets, instTargets, {
+            duration: 780,
+            onFrame: () => {
+              const current = nodes.get(`artistas:${id}`);
+              if (current) drawFocus(current, institutions);
+            },
+            onDone: () => {
+              const current = nodes.get(`artistas:${id}`);
+              if (current) drawFocus(current, institutions);
+            },
+          });
+        }
+
+        function pinInstitution(id, { force = false } = {}) {
+          if (!force && pinned && pinned.kind === "institution" && pinned.id === id) {
+            pinned = null;
+            showRecord(null);
+            clearFocus();
+            if (multiToggle.checked) drawMulti();
+            else showOverallGuide();
+            return;
+          }
+          if (layoutAnim) cancelAnimationFrame(layoutAnim);
+          layoutAnim = null;
+          // volta instituições/artistas ao home antes de focar a instituição
+          for (const n of artistNodes()) placeArtist(n, n.homeX, n.homeY);
+          for (const n of institutionNodes()) placeInstitution(n, n.homeX, n.homeY);
+
+          showRecord(null);
+          pinned = { kind: "institution", id };
+          const key = institutionKey(id, nodes);
+          const inst = nodes.get(key);
+          if (!inst) return;
+          clearFocus();
+          svg.classList.add("is-active");
+          inst.el.classList.add("active");
+          const artistIds = new Set(
+            linksShown
+              .filter((l) => l.institutionId === id)
+              .map((l) => l.artistId)
+          );
+          for (const aid of artistIds) {
+            const a = nodes.get(`artistas:${aid}`);
+            if (!a) continue;
+            a.el.classList.add("active");
+            add("line", {
+              class: "link-solid",
+              x1: a.x,
+              y1: a.y,
+              x2: inst.x,
+              y2: inst.y,
+            }, linkLayer);
+          }
+        }
+
+        actions.selectArtist = (id, options) => pinArtist(id, { force: true, ...options });
+        actions.restoreMulti = drawMulti;
+        actions.toggleMulti = () => {
+          if (multiToggle.checked) {
+            multiIds.clear();
+            if (pinned?.kind === "institution") { renderMultiBar(); return; }
+            if (pinned?.kind === "artist") multiIds.add(pinned.id);
+            drawMulti();
+            return;
+          }
+          const only = multiIds.size === 1 ? [...multiIds][0] : null;
+          const keepInstitution = pinned?.kind === "institution";
+          multiIds.clear();
+          renderMultiBar();
+          if (keepInstitution) return;
+          pinned = null;
+          showRecord(null);
+          clearFocus();
+          guideLayer.innerHTML = "";
+          if (only) pinArtist(only, { force: false });
+          else showOverallGuide();
+        };
+        actions.selectInstitution = (id) => pinInstitution(id, { force: true });
+
+        svg.addEventListener("click", () => {
+          if (!pinned) return;
+          // In multiple mode a background click only leaves an institution focus; artists go via Clear selection or their own toggle.
+          if (multiToggle.checked) { drawMulti(); return; }
+          pinned = null;
+          showRecord(null);
+          clearFocus();
+          showOverallGuide();
+          const home = homeTargets();
+          animateLayout(home.artistTargets, home.labelTargets, home.instTargets, {
+            duration: 650,
+          });
+        });
+
+        overallGuide = overallGuideFor(artists);
+        showOverallGuide();
+
+        root.appendChild(svg);
+
+        const drawn = new Set(artists.map((a) => a.id));
+        for (const id of [...multiIds]) if (!drawn.has(id)) multiIds.delete(id);
+        if (multiToggle.checked) drawMulti();
+        else renderMultiBar();
+      }
+
+      function runArtistSearch(id) {
+        const hit = data.artists.find((a) => a.id === id);
+        if (!hit) return;
+        // Seleção obsoleta de um registro oculto: não mexe no checkbox nem no gráfico.
+        if (hiddenAsUnconfirmed(hit)) return;
+        if (artistSearch.multi()) {
+          // Adds to the selection; never loosens a filter to reveal a hidden artist.
+          searchArtist.value = "";
+          searchInst.value = "";
+          if (filteredArtists().includes(hit)) actions.selectArtist(hit.id);
+          return;
+        }
+        if (!inCategory(hit)) {
+          connection.value = "";
+          draw();
+        }
+        if (select.value && !matchesCountry(hit.country, select.value)) {
+          select.value = "";
+          const trigger = document.getElementById("country-trigger");
+          if (trigger) trigger.textContent = "All Countries";
+          for (const item of document.querySelectorAll("#country-panel .menu-item")) {
+            item.classList.toggle("is-selected", item.dataset.value === "");
+          }
+          draw();
+        }
+        searchArtist.value = hit.name;
+        searchInst.value = "";
+        requestAnimationFrame(() => {
+          // Other views stay single and leave the Map's multiple selection alone.
+          if (actions.selectArtist && !multiToggle.checked) actions.selectArtist(hit.id);
+          if (!networkView.hidden) network.select("a:" + hit.id);
+          if (!coexView.hidden) { showRecord(hit); coex.selectArtist(hit.id); }
+        });
+      }
+
+      function runInstitutionSearch(id) {
+        const allInst = [
+          ...data.institutions.norte,
+          ...data.institutions.sul,
+        ];
+        const hit = allInst.find((i) => i.id === id);
+        if (!hit) return;
+        searchInst.value = hit.country
+          ? `${hit.name} (${countryLabel(hit.country)})`
+          : hit.name;
+        searchArtist.value = "";
+        if (actions.selectInstitution) actions.selectInstitution(hit.id);
+        if (!networkView.hidden) network.select("i:" + hit.id);
+        if (!coexView.hidden) coex.selectInstitution(hit.id);
+      }
+
+      searchArtist.addEventListener("search-commit", (e) => {
+        if (e.detail?.id) runArtistSearch(e.detail.id);
+      });
+      searchInst.addEventListener("search-commit", (e) => {
+        if (e.detail?.id) runInstitutionSearch(e.detail.id);
+      });
+
+      multiToggle.addEventListener("change", () => actions.toggleMulti());
+      document.getElementById("multi-clear").addEventListener("click", () => {
+        multiIds.clear();
+        actions.restoreMulti();
+      });
+      documentary.addEventListener("change", () => {
+        if (documentary.checked) verifiedOnly.checked = true;
+        verifiedOnly.disabled = documentary.checked;
+        draw();
+      });
+      verifiedOnly.addEventListener("change", draw);
+      hideUnconfirmed.addEventListener("change", draw);
+      connection.addEventListener("change", draw);
+      select.addEventListener("change", draw);
+      window.addEventListener("resize", () => {
+        clearTimeout(window.__vizResize);
+        window.__vizResize = setTimeout(() => { if (!document.querySelector(".viz-wrap").hidden) draw(); }, 100);
+      });
+      for (const view of Object.keys(VIEWS)) document.getElementById("view-" + view).addEventListener("click", () => goToView(view));
+      window.addEventListener("popstate", () => setView(viewFromHash()));
+      window.addEventListener("hashchange", () => setView(viewFromHash()));
+      document.getElementById("coex-zoom-in").addEventListener("click", () => coex.zoom(1.25));
+      document.getElementById("coex-zoom-out").addEventListener("click", () => coex.zoom(0.8));
+      document.getElementById("coex-reset").addEventListener("click", () => coex.reset());
+      document.getElementById("net-zoom-in").addEventListener("click", () => network.zoom(1.25));
+      document.getElementById("net-zoom-out").addEventListener("click", () => network.zoom(0.8));
+      document.getElementById("net-reset").addEventListener("click", () => network.reset());
+      draw();
+      if (viewFromHash() !== "map") setView(viewFromHash());
+    }
+
+    (function setupInfoModal() {
+      const btn = document.getElementById("info-btn");
+      const modal = document.getElementById("info-modal");
+      if (!btn || !modal) return;
+      const dialog = modal.querySelector(".info-modal-dialog");
+
+      function openInfo() {
+        modal.hidden = false;
+        modal.classList.add("is-open");
+        btn.setAttribute("aria-expanded", "true");
+        dialog?.focus();
+      }
+
+      function closeInfo() {
+        modal.classList.remove("is-open");
+        modal.hidden = true;
+        btn.setAttribute("aria-expanded", "false");
+        btn.focus();
+      }
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (modal.classList.contains("is-open")) closeInfo();
+        else openInfo();
+      });
+
+      modal.addEventListener("click", (e) => {
+        if (e.target.closest("[data-close-info]")) closeInfo();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("is-open")) {
+          e.preventDefault();
+          closeInfo();
+        }
+      });
+    })();
+
+    loadData("artist-institutions-v8", "localGraph")
+      .then((data) => {
+        const individuals = data.artists.filter(a => a.type === "Individual").length;
+        document.getElementById("coverage").textContent =
+          `${individuals} individuals and ${data.artists.length - individuals} collective entries. ${new Set(data.links.map(l => l.artistId)).size} have institutional links.`;
+        populateCountryFilter(data.artists);
+        setupMenus(data);
+        render(data);
+      })
+      .catch((err) => {
+        document.getElementById("root").innerHTML =
+          `<p class="error">Could not load data/artist-institutions-v8.json (${err.message}).</p>`;
+      });
+  </script>
+</body>
+</html>

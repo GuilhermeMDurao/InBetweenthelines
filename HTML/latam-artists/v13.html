@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rede — artistas × instituições</title>
+  <link rel="stylesheet" href="https://use.typekit.net/tcq6wxe.css" />
+  <style>
+    :root {
+      --ink: #111;
+      --mute: #bdbdbd;
+      --faint: #e6e6e6;
+      --paper: #fff;
+      --font: "elza", Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 13px;
+      line-height: 1.35;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px 22px;
+      padding: 12px 22px 8px;
+      z-index: 2;
+    }
+
+    h1 {
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    .meta {
+      opacity: 0.55;
+      font-size: 12px;
+    }
+
+    .search {
+      margin-left: auto;
+      font: inherit;
+      color: var(--ink);
+      background: var(--paper);
+      border: 0;
+      border-bottom: 1px solid var(--ink);
+      padding: 3px 4px;
+      width: 220px;
+    }
+
+    .search:focus { outline: none; }
+    .search::placeholder { color: var(--mute); }
+
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas.dragging { cursor: grabbing; }
+
+    .legend {
+      position: absolute;
+      left: 16px;
+      bottom: 14px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      font-size: 11px;
+      pointer-events: none;
+      background: var(--paper);
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .swatch i {
+      display: block;
+      border: 1.4px solid var(--ink);
+      background: var(--paper);
+    }
+
+    .swatch.artist i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .swatch.inst i { width: 8px; height: 8px; }
+    .swatch.inst.lg i { width: 13px; height: 13px; }
+
+    .tooltip {
+      position: fixed;
+      z-index: 5;
+      pointer-events: none;
+      display: none;
+      max-width: 280px;
+      background: var(--paper);
+      border: 1px solid var(--ink);
+      padding: 7px 9px;
+      font-size: 12px;
+    }
+
+    .tooltip strong { font-weight: 500; }
+    .tooltip .sub { opacity: 0.6; margin-top: 2px; }
+
+    .error { padding: 24px; }
+    canvas:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .list { padding: 6px 22px; max-height: 45%; overflow: auto; flex: none; }
+    .list summary { cursor: pointer; }
+    .list h3 { font-size: 12px; margin: 10px 0 4px; }
+    .list ul { list-style: none; }
+    .list button { font: inherit; color: inherit; background: none; border: 0; padding: 2px 0; text-decoration: underline; cursor: pointer; }
+    @media (max-width: 600px) {
+      .search { margin-left: 0; width: 100%; font-size: 16px; }
+      .legend { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>rede</h1>
+    <p class="meta" id="meta"></p>
+    <input id="search" class="search" type="search" placeholder="buscar artista ou instituição" autocomplete="off" aria-label="buscar artista ou instituição" />
+  </div>
+  <div class="stage">
+    <canvas id="canvas" tabindex="0" role="img" aria-label="Rede de artistas e instituições. Setas movem, + e − ampliam, 0 enquadra, Esc limpa a seleção. A lista abaixo traz o mesmo conteúdo em texto."></canvas>
+    <div class="legend">
+      <div class="legend-row"><span class="swatch artist"><i></i></span> artista</div>
+      <div class="legend-row"><span class="swatch inst"><i></i></span> instituição</div>
+      <div class="legend-row"><span class="swatch inst lg"><i></i></span> mais ligações</div>
+    </div>
+  </div>
+  <p class="sr-only" id="status" role="status"></p>
+  <details class="list" id="list"><summary>lista em texto</summary><div data-list></div></details>
+  <div class="tooltip" id="tooltip"></div>
+
+  <script src="load-data.js"></script>
+  <script src="network.js"></script>
+  <script>
+    const metaEl = document.getElementById("meta");
+    const searchEl = document.getElementById("search");
+    const network = createNetwork({
+      canvas: document.getElementById("canvas"),
+      tooltip: document.getElementById("tooltip"),
+      statusEl: document.getElementById("status"),
+      listEl: document.getElementById("list"),
+    });
+
+    searchEl.addEventListener("input", () => network.setQuery(searchEl.value));
+
+    loadData("artist-institutions-v8", "localGraph")
+      .then((data) => {
+        const counts = network.setData({
+          artists: data.artists,
+          institutions: [...data.institutions.norte, ...data.institutions.sul],
+          links: data.links,
+          unmappedIso: Object.keys(data.meta.unknownInstitutionIso || {}),
+        });
+        const isolated = data.artists.filter((a) => a.sem_vinculo_registrado).length;
+        metaEl.textContent =
+          `${counts.records} registros (artistas e coletivos) · ${counts.institutions} instituições · ${counts.edges} ligações, inclusive não confirmadas · ${isolated} sem vínculo registrado`;
+        network.setActive(true);
+        if (!network.supported) {
+          document.getElementById("list").open = true;
+          metaEl.textContent += " · canvas indisponível: use a lista";
+        }
+      })
+      .catch((err) => {
+        const message = document.createElement("p");
+        message.className = "error";
+        message.textContent = `Não foi possível carregar os dados em data/artist-institutions-v8 (${err.message}).`;
+        document.body.append(message);
+      });
+  </script>
+</body>
+</html>

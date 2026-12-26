@@ -1,0 +1,8 @@
+*
+!server.py
+!HTML
+HTML/*
+!HTML/latam-artists
+HTML/latam-artists/scripts
+HTML/latam-artists/Archive.zip
+**/.DS_Store
