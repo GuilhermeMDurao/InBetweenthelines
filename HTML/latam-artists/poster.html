@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Poster - In Between the Lines</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="site.css" />
+  <link rel="stylesheet" href="poster.css" />
+  <script src="vendor/jspdf.umd.min.js" defer></script>
+  <script src="vendor/svg2pdf.umd.min.js" defer></script>
+  <script src="load-data.js" defer></script>
+  <script src="map-layout.js" defer></script>
+  <script src="poster.js" defer></script>
+</head>
+<body>
+  <header class="poster-header">
+    <a class="site-logo" href="index.html" aria-label="In Between the Lines - Home">
+      <span class="site-logo-mark" aria-hidden="true"></span><span>In Between the Lines</span>
+    </a>
+    <nav aria-label="Navegação"><a href="index.html">Map</a><a href="revisao.html">Records</a></nav>
+    <button id="export-pdf" type="button" disabled>Exportar PDF</button>
+  </header>
+  <main class="poster-workspace">
+    <aside class="poster-controls" aria-label="Configuração do pôster">
+      <h1>Pôster</h1>
+      <p class="intro">Selecione vários artistas para destacar seus vínculos no mapa completo.</p>
+      <label class="field">Título<input id="poster-title" type="text" value="In Between the Lines" maxlength="100" /></label>
+      <label class="field">Formato<select id="paper-size">
+        <option value="a0">A0 - 1189 × 841 mm</option><option value="a1">A1 - 841 × 594 mm</option>
+        <option value="a2">A2 - 594 × 420 mm</option>
+        <option value="a3">A3 - 420 × 297 mm</option><option value="a4">A4 - 297 × 210 mm</option>
+      </select></label>
+      <label class="toggle"><input id="poster-confirmed" type="checkbox" /> Somente vínculos confirmados</label>
+      <label class="toggle"><input id="poster-means" type="checkbox" /> Mostrar linhas de média</label>
+      <div class="selection-heading"><h2>Artistas</h2><button id="clear-artists" type="button" disabled>Limpar seleção</button></div>
+      <p id="selection-count" role="status">Carregando artistas…</p>
+      <div id="selected-artists" aria-label="Artistas selecionados"></div>
+      <label class="field search-label"><span class="sr-only">Buscar artistas</span><input id="poster-search" type="search" placeholder="Buscar artista ou país" autocomplete="off" /></label>
+      <p id="result-count" class="hint"></p>
+      <div id="artist-picker" aria-label="Selecionar artistas"></div>
+    </aside>
+    <section class="poster-preview" aria-label="Prévia do pôster">
+      <div class="preview-heading"><span>Prévia estática</span><span id="paper-label">A0 · paisagem</span></div>
+      <div class="poster-paper" id="poster-paper"></div>
+      <p class="hint">O PDF inclui apenas o pôster, sem menus, filtros ou controles.</p>
+      <p id="export-status" role="status" aria-live="polite">Selecione artistas para habilitar a exportação.</p>
+    </section>
+  </main>
+</body>
+</html>
