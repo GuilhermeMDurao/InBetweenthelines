@@ -180,7 +180,7 @@ function layoutCoexhibitions(graph, aspect = 1.8) {
 
 function createCoexhibitions({ svg, tooltip, detailEl, listEl, statusEl, emptyEl, countryLabel = (c) => c }) {
   const NS = "http://www.w3.org/2000/svg";
-  const COLORS = { north: "#2a78d6", south: "#e0662f", other: "#8a8a8a" };
+  const COLORS = { north: "#111", south: "#fff", other: "#c8c8c8" };
   const REGION = { north: "Global North", south: "Global South", other: "International or unclassified" };
   let graph = null;
   let unmapped = new Set();
@@ -274,7 +274,8 @@ function createCoexhibitions({ svg, tooltip, detailEl, listEl, statusEl, emptyEl
       dot.setAttribute("cy", y);
       dot.setAttribute("r", radius(node));
       dot.setAttribute("opacity", !focus || focus.nodes.has(id) ? 1 : 0.15);
-      dot.setAttribute("stroke", pinned && pinned.node === id ? "#111" : "#fff");
+      dot.setAttribute("stroke", "#111");
+      dot.setAttribute("stroke-width", pinned && pinned.node === id ? 2.5 : 1);
     }
     // Most central first; a label that would cover another waits for zoom or selection.
     labelLayer.replaceChildren();
@@ -374,6 +375,9 @@ function createCoexhibitions({ svg, tooltip, detailEl, listEl, statusEl, emptyEl
     } else {
       const places = [...focusSets().nodes].map(name).sort((a, b) => a.localeCompare(b));
       html("strong", entryName(pinned.entry), detailEl);
+      const recordLink = html("a", "Visit record", detailEl);
+      recordLink.className = "visit-record";
+      recordLink.href = "revisao.html?id=" + encodeURIComponent(pinned.entry);
       html("p", places.length ? "Lines this record contributes to, between: " + places.join("; ") : "Fewer than two confirmed exhibition venues in the current filters, so this record draws no line.", detailEl);
     }
     statusEl.textContent = detailEl.textContent.slice(0, 400);

@@ -90,7 +90,7 @@ function createNetwork({ canvas, tooltip, statusEl, listEl, lang = "pt", unlinke
       return {
         id: "a:" + a.id, kind: "artist", name: a.name, country: a.country || "", lane: "artistas", data: a,
         unlinked: !!a.sem_vinculo_registrado, degree: degree("a:" + a.id), r: 4.2,
-        x: Math.cos(angle) * 160, y: Math.sin(angle) * 90, vx: 0, vy: 0, fixed: false,
+        x: Math.cos(angle) * 280, y: Math.sin(angle) * 180, vx: 0, vy: 0, fixed: false,
       };
     });
     for (const [lane, sign] of [["norte", -1], ["sul", 1]]) {
@@ -98,13 +98,13 @@ function createNetwork({ canvas, tooltip, statusEl, listEl, lang = "pt", unlinke
       list.forEach((inst, i) => {
         const t = list.length === 1 ? 0.5 : i / (list.length - 1);
         const angle = -Math.PI * 0.85 + t * Math.PI * 1.7;
-        const radius = 340 + (i % 5) * 28;
+        const radius = 520 + (i % 7) * 42;
         const deg = degree("i:" + inst.id);
         nodes.push({
           id: "i:" + inst.id, kind: "institution", name: inst.name, country: inst.country || "", lane, data: inst,
           unassigned: inst.region === "Indefinido" || state.unmapped.has(inst.countryIso2),
           degree: deg, r: instSize(deg),
-          x: Math.cos(angle) * radius, y: sign * (120 + Math.sin(t * Math.PI) * radius * 0.55),
+          x: Math.cos(angle) * radius, y: sign * (200 + Math.sin(t * Math.PI) * radius * 0.55),
           vx: 0, vy: 0, fixed: false,
         });
       });
@@ -117,9 +117,9 @@ function createNetwork({ canvas, tooltip, statusEl, listEl, lang = "pt", unlinke
   function tick() {
     const nodes = state.nodes;
     const n = nodes.length;
-    const repulse = 2800;
-    const spring = 0.018;
-    const rest = 78;
+    const repulse = 5600;
+    const spring = 0.009;
+    const rest = 160;
     const damp = 0.86;
 
     for (let i = 0; i < n; i++) {
@@ -135,8 +135,8 @@ function createNetwork({ canvas, tooltip, statusEl, listEl, lang = "pt", unlinke
           dist2 = dx * dx + dy * dy;
         }
         const dist = Math.sqrt(dist2);
-        const min = (a.kind === "artist" ? a.r : a.r * 0.6) + (b.kind === "artist" ? b.r : b.r * 0.6) + 14;
-        let force = Math.min(repulse / dist2, 6);
+        const min = (a.kind === "artist" ? a.r : a.r * 0.71) + (b.kind === "artist" ? b.r : b.r * 0.71) + 28;
+        let force = Math.min(repulse / dist2, 10);
         if (dist < min) force += (min - dist) * 0.35;
         const fx = (dx / dist) * force;
         const fy = (dy / dist) * force;
@@ -151,7 +151,10 @@ function createNetwork({ canvas, tooltip, statusEl, listEl, lang = "pt", unlinke
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const dist = Math.hypot(dx, dy) || 0.01;
-      const pull = (dist - rest) * spring;
+      // Give busy hubs longer edges and a weaker pull so their neighbours can fan out.
+      const length = rest + Math.sqrt(Math.max(a.degree, b.degree)) * 18;
+      const strength = spring / Math.sqrt(Math.max(1, Math.min(a.degree, b.degree)));
+      const pull = (dist - length) * strength;
       const fx = (dx / dist) * pull;
       const fy = (dy / dist) * pull;
       if (!a.fixed) { a.vx += fx; a.vy += fy; }
@@ -164,9 +167,9 @@ function createNetwork({ canvas, tooltip, statusEl, listEl, lang = "pt", unlinke
         node.vy = 0;
         continue;
       }
-      node.vx += (0 - node.x) * 0.004;
-      const laneY = node.kind === "artist" ? 0 : node.lane === "norte" ? -220 : 220;
-      node.vy += (laneY - node.y) * 0.003;
+      node.vx += (0 - node.x) * 0.0012;
+      const laneY = node.kind === "artist" ? 0 : node.lane === "norte" ? -320 : 320;
+      node.vy += (laneY - node.y) * 0.0015;
       node.vx *= damp;
       node.vy *= damp;
       node.x += node.vx * state.alpha;
@@ -239,7 +242,7 @@ function createNetwork({ canvas, tooltip, statusEl, listEl, lang = "pt", unlinke
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
-      ctx.strokeStyle = on ? "#111" : focus ? "rgba(17,17,17,0.06)" : "rgba(17,17,17,0.22)";
+      ctx.strokeStyle = on ? "#111" : focus ? "rgba(17,17,17,0.06)" : "rgba(17,17,17,0.14)";
       ctx.stroke();
     }
 
@@ -273,17 +276,28 @@ function createNetwork({ canvas, tooltip, statusEl, listEl, lang = "pt", unlinke
     // Os mais ligados primeiro; um rótulo que cobriria outro espera o zoom.
     labelled.sort((a, b) => (b.id === current) - (a.id === current) || b.degree - a.degree);
     const taken = [];
+    const symbols = state.nodes.map((node) => {
+      const [x,y] = toScreen(node.x,node.y);
+      const r = node.kind === "artist" ? Math.max(2.2,node.r*state.cam.k) : Math.max(3,node.r*state.cam.k)/2;
+      return { id:node.id, left:x-r-2, right:x+r+2, top:y-r-2, bottom:y+r+2 };
+    });
+    const overlaps = (a,b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
     for (const node of labelled) {
       const [x, y] = toScreen(node.x, node.y);
       const gap = (node.kind === "artist" ? node.r : node.r / 2) * state.cam.k + 6;
       const width = ctx.measureText(node.name).width;
-      // Perto da borda direita o rótulo passa para a esquerda do nó.
-      const left = x + gap + width > state.w && x - gap - width > 0 ? x - gap - width : x + gap;
-      if (taken.some((t) => left < t.right && left + width > t.left && Math.abs(y - t.y) < 12)) continue;
-      taken.push({ left, right: left + width, y });
+      const candidates = [
+        { left:x+gap, y }, { left:x-gap-width, y },
+        { left:x-width/2, y:y-gap-6 }, { left:x-width/2, y:y+gap+6 },
+      ].map((p) => ({ ...p, right:p.left+width, top:p.y-7, bottom:p.y+7 }));
+      const spot = candidates.find((box) => box.left >= 0 && box.right <= state.w && box.top >= 0 && box.bottom <= state.h &&
+        !taken.some((other) => overlaps(box,other)) &&
+        !symbols.some((other) => other.id !== node.id && overlaps(box,other)));
+      if (!spot) continue;
+      taken.push(spot);
       ctx.fillStyle = "#111";
       ctx.globalAlpha = focus && node.id !== current ? 0.35 : 1;
-      ctx.fillText(node.name, left, y);
+      ctx.fillText(node.name, spot.left, spot.y);
       ctx.globalAlpha = 1;
     }
   }
@@ -320,6 +334,15 @@ function createNetwork({ canvas, tooltip, statusEl, listEl, lang = "pt", unlinke
       names.style.whiteSpace = "pre-line";
       tooltip.append(names);
     }
+    const selectedArtist = node.kind === "artist" && state.pinned === node.id;
+    tooltip.classList.toggle("is-selected", selectedArtist);
+    if (selectedArtist) {
+      const link = document.createElement("a");
+      link.className = "visit-record";
+      link.textContent = "Visit record";
+      link.href = "revisao.html?id=" + encodeURIComponent(node.data.id);
+      tooltip.append(link);
+    }
     tooltip.style.display = "block";
     const box = tooltip.getBoundingClientRect();
     tooltip.style.left = `${Math.max(8, Math.min(clientX + 14, window.innerWidth - box.width - 8))}px`;
@@ -328,6 +351,7 @@ function createNetwork({ canvas, tooltip, statusEl, listEl, lang = "pt", unlinke
 
   function hideTip() {
     tooltip.style.display = "none";
+    tooltip.classList.remove("is-selected");
   }
 
   function pin(node) {

@@ -3,7 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Artists × Institutions</title>
+  <title>InBetweenTheLines</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="site.css" />
+  <link rel="stylesheet" href="site-header.css" />
   <link rel="stylesheet" href="https://use.typekit.net/tcq6wxe.css" />
   <style>
     :root {
@@ -29,305 +32,13 @@
     body {
       display: flex;
       flex-direction: column;
-      padding: 10px 24px 8px;
-      gap: 4px;
-    }
-
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 10px 18px;
-      min-height: 28px;
-      position: relative;
-      z-index: 30;
-    }
-
-    .menu {
-      position: relative;
-      min-width: 140px;
-      max-width: 240px;
-    }
-
-    .menu-trigger {
-      appearance: none;
-      width: 100%;
-      font: inherit;
-      color: var(--ink);
-      background: var(--paper);
-      border: 0;
-      border-bottom: 1px solid var(--ink);
-      padding: 4px 22px 4px 4px;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .menu-trigger.search-field {
-      cursor: text;
-      padding-right: 4px;
-    }
-
-    .menu-trigger::placeholder {
-      color: var(--mute);
-      opacity: 1;
-    }
-
-    .menu-trigger:focus {
-      outline: none;
-    }
-
-    .menu-chevron {
-      position: absolute;
-      right: 2px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 10px;
-      height: 6px;
-      pointer-events: none;
-      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23111'/%3E%3C/svg%3E")
-        no-repeat center;
-    }
-
-    .menu.is-open .menu-chevron {
-      transform: translateY(-50%) rotate(180deg);
-    }
-
-    /* painel estilo Are.na: lista arejada, divisores finos, hover suave */
-    .menu-panel {
-      display: none;
-      position: absolute;
-      top: calc(100% + 8px);
-      left: 50%;
-      transform: translateX(-50%);
-      width: max(100%, 240px);
-      max-height: 340px;
-      overflow: auto;
-      background: var(--paper);
-      border: 1px solid var(--ink);
-      z-index: 40;
-      padding: 6px 0;
-    }
-
-    .menu.is-open .menu-panel {
-      display: block;
-    }
-
-    .menu-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      border: 0;
-      background: transparent;
-      color: var(--ink);
-      font: inherit;
-      text-align: left;
-      padding: 10px 14px;
-      cursor: pointer;
-      line-height: 1.3;
-    }
-
-    .menu-item:hover,
-    .menu-item.is-active,
-    .menu-item.is-selected {
-      background: #f2f2f2;
-    }
-
-    .menu-item-mark {
-      flex: 0 0 20px;
-      width: 20px;
-      height: 20px;
-      border: 1px solid var(--ink);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      line-height: 1;
-      text-transform: uppercase;
-    }
-
-    .menu-item-mark.is-all {
-      border-style: dashed;
-      opacity: 0.55;
-    }
-
-    .menu-item-label {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .menu-item-meta {
-      flex: 0 0 auto;
-      font-size: 10px;
-      opacity: 0.45;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .menu-sep {
-      height: 1px;
-      background: var(--mute);
-      margin: 6px 0;
-    }
-
-    .menu-empty {
-      padding: 12px 14px;
-      opacity: 0.45;
-    }
-
-    select.country-filter-native {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-      width: 0;
-      height: 0;
+      min-height: 100svh;
+      height: auto;
     }
 
     .meta {
-      text-align: center;
-      opacity: 0.45;
-      font-size: 11px;
-    }
-
-    .info-btn {
-      position: absolute;
-      right: 0;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 22px;
-      height: 22px;
-      border: 1px solid var(--ink);
-      background: var(--paper);
-      color: var(--ink);
-      font: inherit;
+      margin: 12px 0;
       font-size: 12px;
-      font-style: italic;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-    }
-
-    .info-btn:hover,
-    .info-btn:focus-visible {
-      background: #f2f2f2;
-      outline: none;
-    }
-
-    .info-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    .info-modal.is-open {
-      display: flex;
-    }
-
-    .info-modal-backdrop {
-      position: absolute;
-      inset: 0;
-      background: rgba(255, 255, 255, 0.72);
-    }
-
-    .info-modal-dialog {
-      position: relative;
-      width: min(720px, 100%);
-      max-height: min(84vh, 900px);
-      overflow: auto;
-      background: var(--paper);
-      border: 1px solid var(--ink);
-      padding: 28px 28px 32px;
-      z-index: 1;
-    }
-
-    .info-modal-close {
-      position: sticky;
-      top: 0;
-      float: right;
-      margin: -8px -8px 8px 12px;
-      width: 28px;
-      height: 28px;
-      border: 1px solid var(--ink);
-      background: var(--paper);
-      color: var(--ink);
-      font: inherit;
-      font-size: 16px;
-      line-height: 1;
-      cursor: pointer;
-    }
-
-    .info-modal-close:hover {
-      background: #f2f2f2;
-    }
-
-    .info-modal-dialog h2 {
-      font-size: 14px;
-      font-weight: 700;
-      margin: 0 0 14px;
-      letter-spacing: 0.01em;
-      clear: both;
-    }
-
-    .info-modal-dialog h3 {
-      font-size: 12px;
-      font-weight: 700;
-      margin: 22px 0 8px;
-    }
-
-    .info-modal-dialog p {
-      margin: 0 0 10px;
-      opacity: 0.92;
-    }
-
-    .info-modal-dialog ul {
-      margin: 0 0 12px;
-      padding-left: 1.2em;
-    }
-
-    .info-modal-dialog li {
-      margin: 0 0 8px;
-    }
-
-    .info-modal-dialog a {
-      color: var(--ink);
-      text-underline-offset: 2px;
-    }
-
-    .info-modal-dialog table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 10px 0 14px;
-      font-size: 11px;
-    }
-
-    .info-modal-dialog th,
-    .info-modal-dialog td {
-      border-top: 1px solid var(--mute);
-      border-bottom: 1px solid var(--mute);
-      text-align: left;
-      padding: 7px 8px;
-      vertical-align: top;
-    }
-
-    .info-modal-dialog th {
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .info-modal-dialog td:nth-child(2) {
-      white-space: nowrap;
-      width: 4.5em;
     }
 
     .viz-wrap {
@@ -376,12 +87,13 @@
     }
 
     .guide-overall line {
-      stroke: var(--ink);
+      stroke: #e11;
       stroke-width: 1;
+      stroke-dasharray: 5 4;
     }
 
     .guide-overall text {
-      fill: var(--ink);
+      fill: #e11;
       font-family: inherit;
       font-size: 11px;
     }
@@ -471,11 +183,16 @@
       display: none;
       max-width: 320px;
     }
+    .tooltip.is-selected { pointer-events: auto; }
+    .visit-record { display:block; width:fit-content; margin-top:8px; color:inherit; text-underline-offset:3px; }
 
     .error { padding: 24px 0; }
-    .coverage-controls { display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:center; align-items:center; font-size:12px; }
+    .coverage-controls { display:flex; flex-direction:column; align-items:flex-start; gap:10px; border:0; margin:18px 0; font-size:12px; }
+    .coverage-controls legend { font-weight:600; margin-bottom:12px; }
+    .coverage-controls label { display:flex; align-items:baseline; gap:6px; cursor:pointer; }
+    .record-links { display:flex; flex-wrap:wrap; gap:10px 18px; margin:12px 0; }
+    .record-links button { font:inherit; color:inherit; background:none; border:0; padding:0; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
     .coverage-controls a { color:inherit; text-underline-offset:3px; }
-    .coverage-controls select { color:inherit; font:inherit; background:var(--paper); border:1px solid var(--mute); padding:4px 6px; }
     .node.unlinked, .viz.is-active .node.unlinked.active { fill:#b54a24; stroke:#8b3617; }
     .unlinked-key::before { content:""; display:inline-block; margin-right:5px; background:#b54a24; width:9px; height:9px; border-radius:50%; }
     .meta { opacity:1; color:#595959; }
@@ -491,14 +208,12 @@
     .analysis li ul { margin:4px 0; }
     .analysis-scroll { overflow-x:auto; }
     .analysis table { width:100%; border-collapse:collapse; text-align:left; }
-    .view-switch { display:inline-flex; border:1px solid var(--ink); }
-    .view-switch button, .network-tools button { font:inherit; color:var(--ink); background:var(--paper); border:0; padding:4px 12px; cursor:pointer; }
-    .view-switch button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
     [hidden] { display:none !important; }
-    body > .topbar, body > .coverage-controls, body > .meta { flex-shrink:0; }
+    body > .topbar { flex-shrink:0; }
+    .page-footer { margin-top:clamp(28px,4vw,80px); border-top:1px solid var(--mute); }
     .network-view { flex:1 0 auto; display:flex; flex-direction:column; gap:6px; }
     .network-tools { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-size:11px; color:#595959; }
-    .network-tools button { border:1px solid var(--mute); min-width:32px; min-height:28px; }
+    .network-tools button { font:inherit; color:var(--ink); background:var(--paper); cursor:pointer; padding:8px 12px; border:1px solid var(--mute); min-width:32px; min-height:28px; }
     .network-view canvas { display:block; width:100%; height:max(320px, calc(100vh - 210px)); height:max(320px, calc(100svh - 210px)); cursor:grab; touch-action:none; }
     .network-view canvas.dragging { cursor:grabbing; }
     .network-view canvas:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
@@ -510,12 +225,29 @@
     .network-list button { font:inherit; color:inherit; background:none; border:0; padding:2px 0; text-decoration:underline; cursor:pointer; }
     .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     @media (max-width:600px) {
-      body { padding:10px 12px 8px; }
-      .topbar { padding-right:30px; }
       .network-view canvas { height:65vh; height:65svh; }
+      .page-footer { margin-top:28px; }
     }
     .coex-key { display:inline-flex; align-items:center; gap:4px; }
-    .coex-key i { width:10px; height:10px; border-radius:50%; }
+    .coex-key i { width:10px; height:10px; border:1px solid var(--ink); border-radius:50%; }
+    .coex-key .north { background:var(--ink); }
+    .coex-key .south { background:var(--paper); }
+    .coex-key .other { background:var(--mute); }
+    .network-modes { display:flex; gap:0; width:fit-content; border:1px solid var(--ink); margin-bottom:16px; }
+    .network-modes button { font:inherit; color:var(--ink); background:var(--paper); border:0; padding:6px 12px; cursor:pointer; }
+    .network-modes button + button { border-left:1px solid var(--ink); }
+    .network-modes button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
+    .mobile-country-nav { display:none; }
+    @media (max-width:900px) {
+      .viz-wrap { position:relative; overflow:visible; flex:none; }
+      .mobile-country-nav { display:flex; position:absolute; top:calc(41.31% - 22px); left:8%; right:8%; justify-content:space-between; pointer-events:none; }
+      .mobile-country-nav button { pointer-events:auto; width:44px; height:44px; background:transparent; border:0; cursor:pointer; }
+      .mobile-country-nav button::before { content:""; display:block; width:19px; height:19px; border-left:1px solid var(--ink); border-bottom:1px solid var(--ink); transform:rotate(45deg); margin:auto; }
+      .mobile-country-nav button:last-child::before { transform:rotate(225deg); }
+      .mobile-country-nav button:disabled { opacity:.2; cursor:default; }
+      .mobile-country-nav button:focus-visible { outline:1px solid var(--ink); }
+      .network-modes { font-size:12px; }
+    }
     .coex-note { font-size:11px; color:#595959; }
     #coex-svg { display:block; width:100%; height:max(420px, calc(100svh - 260px)); flex-shrink:0; cursor:grab; touch-action:none; user-select:none; }
     #coex-svg [data-node], #coex-svg [data-edge] { cursor:pointer; }
@@ -526,92 +258,92 @@
     #coex-list section { margin-bottom:10px; font-size:12px; }
     .analysis th, .analysis td { padding:3px 8px 3px 0; border-bottom:1px solid var(--mute); }
     .multi-bar { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 8px; font-size:11px; flex-shrink:0; }
-    .multi-bar button { font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--mute); padding:3px 8px; min-height:26px; cursor:pointer; }
+    .multi-bar button, .multi-bar a { font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--mute); padding:3px 8px; min-height:26px; cursor:pointer; text-decoration:none; }
     .multi-bar #multi-clear { border-color:var(--ink); }
     #multi-names { display:contents; }
     .guide-label { fill:#e11; font-family:inherit; font-size:11px; pointer-events:none; paint-order:stroke; stroke:var(--paper); stroke-width:3px; stroke-linejoin:round; }
   </style>
 </head>
-<body>
-  <div class="topbar">
-    <select id="country-filter" class="country-filter-native" aria-hidden="true" tabindex="-1">
-      <option value="">All Countries</option>
-    </select>
-
-    <div class="menu" id="country-menu" data-menu="country">
-      <button type="button" class="menu-trigger" id="country-trigger" aria-haspopup="listbox" aria-expanded="false">
-        All Countries
-      </button>
-      <span class="menu-chevron" aria-hidden="true"></span>
-      <div class="menu-panel" id="country-panel" role="listbox"></div>
-    </div>
-
-    <div class="menu menu-search" id="artist-menu" data-menu="artist">
-      <input
-        id="search-artist"
-        class="menu-trigger search-field"
-        type="search"
-        placeholder="Search artist"
-        autocomplete="off"
-        aria-label="Search artist"
-        aria-autocomplete="list"
-      />
-      <div class="menu-panel" id="artist-panel" role="listbox"></div>
-    </div>
-
-    <div class="menu menu-search" id="institution-menu" data-menu="institution">
-      <input
-        id="search-institution"
-        class="menu-trigger search-field"
-        type="search"
-        placeholder="Search institution"
-        autocomplete="off"
-        aria-label="Search institution"
-        aria-autocomplete="list"
-      />
-      <div class="menu-panel" id="institution-panel" role="listbox"></div>
-    </div>
-
-    <button
-      type="button"
-      class="info-btn"
-      id="info-btn"
-      aria-haspopup="dialog"
-      aria-controls="info-modal"
-      aria-expanded="false"
-      title="About the verification process"
-    >i</button>
-  </div>
-  <div class="coverage-controls">
-    <div class="view-switch" role="group" aria-label="View">
+<body class="site-page">
+  <header class="topbar">
+    <a class="site-logo" href="index.html" aria-label="In Between the Lines — Home">
+      <span class="site-logo-mark" aria-hidden="true"></span>
+      <span>In Between the Lines</span>
+    </a>
+    <nav class="view-switch" aria-label="View">
       <button type="button" id="view-map" aria-pressed="true">Map</button>
       <button type="button" id="view-network" aria-pressed="false">Network</button>
-      <button type="button" id="view-coex" aria-pressed="false">Co-exhibitions</button>
+      <a href="revisao.html" id="view-list">List</a>
+    </nav>
+    <div class="primary-filters">
+      <select id="country-filter" class="country-filter-native" aria-hidden="true" tabindex="-1">
+        <option value="">All Countries</option>
+      </select>
+
+      <div class="menu" id="country-menu" data-menu="country">
+        <button type="button" class="menu-trigger" id="country-trigger" aria-haspopup="listbox" aria-expanded="false">
+          All Countries
+        </button>
+        <span class="menu-chevron" aria-hidden="true"></span>
+        <div class="menu-panel" id="country-panel" role="listbox"></div>
+      </div>
+
+      <div class="menu menu-search" id="artist-menu" data-menu="artist">
+        <input
+          id="search-artist"
+          class="menu-trigger search-field"
+          type="search"
+          placeholder="Search artist"
+          autocomplete="off"
+          aria-label="Search artist"
+          aria-autocomplete="list"
+        />
+        <div class="menu-panel" id="artist-panel" role="listbox"></div>
+      </div>
+
+      <div class="menu menu-search" id="institution-menu" data-menu="institution">
+        <input
+          id="search-institution"
+          class="menu-trigger search-field"
+          type="search"
+          placeholder="Search institution"
+          autocomplete="off"
+          aria-label="Search institution"
+          aria-autocomplete="list"
+        />
+        <div class="menu-panel" id="institution-panel" role="listbox"></div>
+      </div>
+
     </div>
-    <label id="multi-toggle"><input type="checkbox" id="multi-select" aria-controls="multi-bar"> Select multiple artists</label>
-    <select id="connection" aria-label="Infrastructure links">
-      <option value="">All entries</option>
-      <option value="other">Other links confirmed, no university confirmed</option>
-      <option value="university">University link confirmed</option>
-      <option value="unlinked">No recorded link</option>
-      <option value="unconfirmed">Links awaiting confirmation</option>
-      <option value="confirmed">At least one confirmed link</option>
-    </select>
-    <label><input type="checkbox" id="verified-only"> Confirmed links only</label>
-    <label><input type="checkbox" id="hide-unconfirmed-artists"> Hide unconfirmed artists and collectives</label>
-    <label><input type="checkbox" id="documentary"> Institutional and academic sources only</label>
-    <span class="unlinked-key" id="unlinked-count"></span>
-    <a href="revisao.html" id="record">Review records</a>
-    <a href="revisao.html?imagens=1">Images</a>
-    <a href="revisao.html?fontes=1">Evidence sources</a>
-  </div>
+    <div class="header-actions">
+      <button
+        type="button"
+        class="header-action"
+        id="info-btn"
+        aria-haspopup="dialog"
+        aria-controls="info-modal"
+        aria-expanded="false"
+      >About</button>
+    </div>
+  </header>
   <div class="multi-bar" id="multi-bar" role="group" aria-label="Selected artists" hidden>
     <strong id="multi-count" role="status"></strong>
     <span id="multi-names"></span>
     <button type="button" id="multi-clear">Clear selection</button>
+    <a id="multi-poster" href="poster.html" hidden>Create poster</a>
   </div>
-  <p class="meta" id="meta"></p>
-  <div class="viz-wrap"><div id="root"></div></div>
+  <div class="viz-wrap">
+    <div id="root"></div>
+    <nav class="mobile-country-nav" aria-label="Browse artists by country">
+      <button type="button" id="country-prev" aria-label="Previous country"></button>
+      <button type="button" id="country-next" aria-label="Next country"></button>
+    </nav>
+    <p class="sr-only" id="mobile-country-status" role="status"></p>
+  </div>
+  <nav class="network-modes" id="network-modes" aria-label="Network visualization" hidden>
+    <button type="button" id="network-all" aria-pressed="true">Artist–institution</button>
+    <button type="button" id="view-coex" aria-pressed="false">Co-exhibition</button>
+  </nav>
   <section class="network-view" id="network-view" aria-label="Network" hidden>
     <div class="network-tools">
       <button type="button" id="net-zoom-in" aria-label="Zoom in">+</button>
@@ -630,9 +362,9 @@
       <button type="button" id="coex-zoom-out" aria-label="Zoom out">−</button>
       <button type="button" id="coex-reset">Fit view</button>
       <strong id="coex-summary"></strong>
-      <span class="coex-key"><i style="background:#2a78d6"></i>Global North</span>
-      <span class="coex-key"><i style="background:#e0662f"></i>Global South</span>
-      <span class="coex-key"><i style="background:#8a8a8a"></i>International or unclassified</span>
+      <span class="coex-key"><i class="north"></i>Global North Institutions</span>
+      <span class="coex-key"><i class="south"></i>Global South Institutions</span>
+      <span class="coex-key"><i class="other"></i>International or unclassified</span>
     </div>
     <p class="coex-note">Institutions only. A line means the same artist or collective has a confirmed exhibition at both; thicker lines and stronger pull mean more distinct names shared. It is not a collaboration between the institutions or between artists. Distance is layout proximity, not kilometres, and the space between separate groups means nothing. Exhibitions only, whatever their date; other roles are excluded. The country filter selects artists by their country, not institutions.</p>
     <p class="coex-note" id="coex-scale"></p>
@@ -642,7 +374,7 @@
     <p class="sr-only" id="coex-status" role="status"></p>
     <details class="network-list" id="coex-list"><summary>Co-exhibitions as a text list</summary><div data-list></div></details>
   </section>
-  <div id="infra-analysis"></div>
+  <footer class="page-footer" aria-hidden="true"></footer>
   <div class="tooltip" id="tooltip"></div>
   <div class="tooltip" id="net-tooltip"></div>
 
@@ -652,459 +384,96 @@
       <button type="button" class="info-modal-close" data-close-info aria-label="Close">×</button>
       <h2 id="info-modal-title">About the records</h2>
       <p id="coverage"></p>
-      <p>The roster includes entries still under review, including projects, events and works originally listed as collectives. Records with no institutional link remain searchable.</p>
-      <p>Orange points mark entries without a recorded institutional link. The coverage filter uses the full register. “Confirmed links only” hides unconfirmed connections while keeping artists visible.</p>
-      <p>University links use the institution’s recorded type. A museum or lab at a university counts under its own type. The source filter includes institutional and academic publishers and specialist archives. A university biography can describe activity elsewhere.</p>
+      <p>The view shows artists and collectives only, including entries still under review. Records with no institutional link remain searchable.</p>
+      <p>Orange points mark entries without a recorded institutional link. “Confirmed links only” hides unconfirmed connections while keeping artists visible.</p>
+      <p>University links use the institution’s recorded type. A museum or lab at a university counts under its own type. A university biography can describe activity elsewhere.</p>
       <p>Multiple roles at one institution share one line. Counts refer to records. A person can have multiple roles or degrees at one institution. Curating and directing are separate. International institutions share the upper area and are excluded from regional percentages.</p>
+      <fieldset class="coverage-controls">
+        <legend>Display options</legend>
+        <label id="multi-toggle"><input type="checkbox" id="multi-select" aria-controls="multi-bar"> Select multiple artists</label>
+        <label><input type="checkbox" id="verified-only"> Confirmed links only</label>
+        <label><input type="checkbox" id="hide-unconfirmed-artists"> Hide unconfirmed artists and collectives</label>
+      </fieldset>
+      <p class="meta" id="meta" role="status"></p>
+      <p class="unlinked-key" id="unlinked-count"></p>
+      <div class="record-links">
+        <a href="revisao.html" id="record">Records</a>
+        <a href="revisao.html?imagens=1">Images</a>
+        <a href="revisao.html?fontes=1">Evidence sources</a>
+        <a href="poster.html">Create poster</a>
+      </div>
+      <h3>Methodology</h3>
+      <p>The dataset records documented links between Latin American media artists and institutions: where they studied, taught, exhibited, curated or directed, and which prizes and collections include them. It was built to ask how institutions condition the historical visibility of these artists. The search is not directed toward an expected answer, and counts are reported as they come.</p>
+      <h4>How the list was built</h4>
+      <p>The list started in August 2026 from four archives: netart.org.uy, ZKM Karlsruhe, Rhizome ArtBase and the Archive of Digital Art. Later rounds checked identities, removed duplicates and entries that did not meet the criteria, and added names from academic texts, museum and festival archives and specialist websites. Removed names are kept on file with the reason.</p>
+      <h4>Who is included</h4>
+      <ul>
+        <li><strong>Artists and collectives only.</strong> Events, projects and single works are recorded separately and not counted.</li>
+        <li><strong>Connection to Latin America.</strong> Born, based or trained in the region, or from its diaspora with a documented connection to it. Showing work there is not enough.</li>
+        <li><strong>Media art practice.</strong> Net, digital, interactive, generative, sound, robotic, kinetic, bio and telematic art, among others. A record needs two documented media artworks, or one plus other proof of continued practice in the field, such as a media art festival, prize, residency or teaching. This rule was adopted on 30 December 2026 and is being applied to records with fewer than two works on file. Those that do not meet it go under evaluation; they are not deleted.</li>
+        <li><strong>At least one institutional link.</strong> The visualization shows only records with a documented link to an institution. The others stay under evaluation while the search continues. This means the figures describe artists who have some institutional trace, and say nothing about those who left none.</li>
+        <li><strong>Video art in the sense of Nam June Paik.</strong> Video sculpture, video installation, networked work and work on the electronic signal itself are included. Purely single-channel video, such as documentary or essay, is not. In doubtful cases we refer to the five principles of new media in Lev Manovich’s <cite>The Language of New Media</cite> (2001): numerical representation, modularity, automation, variability and transcoding.</li>
+        <li><strong>Degrees are not a criterion.</strong> A missing degree or university link never counts against an artist. Any kind of institution is enough.</li>
+      </ul>
+      <h4>What counts as evidence</h4>
+      <ul>
+        <li><strong>References.</strong> A reference is a specific page or document that was opened and names the artist. Search results, home pages and generic labels do not count. A record is approved with at least two references, one of them independent of the artist.</li>
+        <li><strong>Links.</strong> Each link is checked against a source and marked confirmed, partial or contradicted. <span id="link-status"></span></li>
+        <li><strong>Confirmed and partial links.</strong> A link is confirmed when the source clearly supports it. It is partial when the source supports only part of it, when a detail is missing (such as the work or the exhibition), or when the only source is a blog or directory that needs a second one. Only confirmed links are cited in the paper and counted in the North and South percentages of the analysis. Partial links stay visible as leads to check. “Confirmed links only”, in Filters, hides them.</li>
+        <li><strong>Exhibitions.</strong> Taking part in a group show, biennial or festival counts as exhibiting. Workshops, talks and residencies do not.</li>
+        <li><strong>Long CVs.</strong> When a CV lists dozens of links, only the main ones are kept: leading roles, museums, biennials, recognised festivals, prizes and collections. For these artists the number of links is a selection.</li>
+        <li><strong>Festivals that move.</strong> Each ISEA edition is recorded with its own city and year.</li>
+        <li><strong>Global North and South.</strong> Institutions are grouped by country, following UNCTAD. North is its developed economies: North America, Europe, Israel, Japan, South Korea, Australia and New Zealand. South is its developing economies.</li>
+        <li><strong>Books and PDFs.</strong> Cited by title and page. The files are not published.</li>
+        <li><strong>Images.</strong> Artworks only, with their origin and usage status. Images whose source forbids reuse are not shown.</li>
+      </ul>
+      <h4>Use of artificial intelligence</h4>
+      <p>This research was carried out with AI agents. The researcher set the question and the criteria, and decides who is included and how the results are interpreted. The agents searched for sources, read pages and documents, filled in the records and compared them with the sources. They also helped write the code for this website.</p>
+      <ul>
+        <li><strong>Coordination.</strong> A coordinating model divided the work, wrote the instructions, checked what came back and merged it. This was Claude Opus 5.6 (Anthropic) and, for part of the link verification, GPT-6.2 Sol (OpenAI, through Codex).</li>
+        <li><strong>Tools.</strong> The agents ran in T3 Code, which was used to start them in parallel, follow their progress and collect their results, with Claude Code and Codex as the underlying tools.</li>
+        <li><strong>Research agents.</strong> Several agents worked in parallel, each with its own batch of names or sources and its own output file. Most ran on Claude Sonnet 5.6 and Claude Haiku 5.5, and some tasks on OpenAI models. Earlier rounds, in September 2026, used Claude Opus 5 and Claude Sonnet 5.</li>
+        <li><strong>Checks.</strong> Scripts test the format of the records and the consistency of the counts. In the latest round, quoted passages were also compared with the text of the cited page.</li>
+      </ul>
+      <h4>Rules given to the agents</h4>
+      <p>Two instruction files guided the agents: a general one, used in all of the researcher’s projects, and one written for this research. Batches of work also had their own written protocol. The main rules were:</p>
+      <ul>
+        <li><strong>Neutral research.</strong> No agent may search for, choose, classify or discard data to support or contradict a thesis. Instructions to agents must not mention expected conclusions. This rule was written on 28 December 2026. Until then, the project file mentioned two expected findings, so earlier decisions were tested again in the final review, described below.</li>
+        <li><strong>Nothing invented.</strong> No artist without a reference, and never a made-up one. Missing data stays empty, and disagreements between sources are recorded.</li>
+        <li><strong>Stated confidence.</strong> Answers with claims or recommendations end with a confidence level: high, moderate, low or unknown.</li>
+        <li><strong>No automatic agreement.</strong> Agents must check facts and figures independently, say when the researcher is wrong, and not change position without new evidence.</li>
+        <li><strong>Real links only.</strong> Finding an artist in an institution’s archive is not the same as a link such as studying or exhibiting there. The two are kept apart.</li>
+        <li><strong>Same-name check.</strong> A page is accepted only if at least two known facts match, such as a work, a country or a prize.</li>
+        <li><strong>Nothing removed silently.</strong> The researcher is told who leaves the list and why. The original country field is never overwritten; corrections go in a separate field.</li>
+        <li><strong>Separate files, separate review.</strong> Two agents never edit the same file at the same time, one agent merges the results, and important results are reviewed by an agent that did not produce them.</li>
+        <li><strong>Web pages are data.</strong> Text on a page is never followed as an instruction, and access blocks are not bypassed.</li>
+      </ul>
+      <h4>Final review</h4>
+      <p>On 28 and 30 December 2026 the data was reviewed against the neutrality rule and the criteria above.</p>
+      <ul>
+        <li><strong>Same evidence for all.</strong> Links in the Global North and in the Global South follow the same rule. At this review, 95% of the links in the North and 94% of those in the South were confirmed; the others are marked partial.</li>
+        <li><strong>Earlier exclusions.</strong> The reasons for all 144 earlier exclusions were read again. None cites a missing degree, a missing institutional link or an expected finding. Six cite no connection to Latin America, which is one of the criteria. Two of the excluded artists, Carlos Trilnick and Jorge La Ferla, turned out to have documented works and were restored.</li>
+        <li><strong>Second search.</strong> A model from another company searched again for every excluded name. Sources that the earlier rounds had missed were found for many of them. After full records were written, 41 met the criteria. The quotes behind their links were checked against the pages, and the researcher approved their inclusion on 30 December. Most had been excluded because the first searches found no source; others because only their painting, film, music or academic work had been found.</li>
+        <li><strong>Independent link check.</strong> The same model checked 100 confirmed links, picked at random, without seeing the project’s notes. It confirmed 88. The other 12 were read again: one was changed to partial, two received a source that can be opened, and nine were kept.</li>
+        <li><strong>Video rule.</strong> It was applied to all records already in the list. Two do not seem to fit and nine are in doubt. These 11, four records without any institutional link and one with a single work on file are kept out of the map, the network and the counts until the researcher decides. They stay in the database and can be <a href="revisao.html?avaliacao=1">read with the reason</a>.</li>
+      </ul>
+      <h4>Limits</h4>
+      <p>AI agents can miss sources, misread a page or confuse people, and agreement between models is not proof. Not every sentence, date and work has been compared with its source. Some pages were blocked or offline and were read in archived copies. Artists with little online documentation are likely to be under-represented. A missing link means that we found no record of it, not that it did not exist. The <a href="revisao.html">review page</a> shows the sources for each record, so errors can be found and corrected.</p>
+      <h3>Publications</h3>
+      <p>Besides websites and archives, the data draws on these books and articles. Rights belong to their authors and publishers; only the references are published here.</p>
+      <ul id="publications"></ul>
+      <p><a href="revisao.html?fontes=1">All evidence sources and publications</a></p>
       <p><a href="revisao.html">Review sources, relationships and images</a></p>
+      <div id="infra-analysis"></div>
     </div>
   </div>
 
   <script src="load-data.js"></script>
   <script src="network.js"></script>
   <script src="coexhibitions.js"></script>
+  <script src="map-layout.js"></script>
+  <script src="site-menus.js"></script>
   <script>
-    const LABEL_W = 132;
-    const PAD_R = 48;
-    const NODE = 9;
-    const INST = 8;
-    const COLLIDE_PAD = 1; // espaço vertical entre bolinhas
-    const INST_PAD = 1.5; // espaço vertical entre quadrados
-    const GAP_X = 0; // sem padding lateral entre nós do mesmo país
-    const COUNTRY_GAP = 16; // gap only between different countries
-    const HEIGHT = 660;
-
-    const COUNTRY_EN = {
-      Alemanha: "Germany",
-      Argentina: "Argentina",
-      Áustria: "Austria",
-      Brasil: "Brazil",
-      Canadá: "Canada",
-      Chile: "Chile",
-      Colômbia: "Colombia",
-      "Costa Rica": "Costa Rica",
-      Cuba: "Cuba",
-      "El Salvador": "El Salvador",
-      Espanha: "Spain",
-      "Estados Unidos": "United States",
-      França: "France",
-      Guatemala: "Guatemala",
-      Internacional: "International",
-      Israel: "Israel",
-      Itália: "Italy",
-      México: "Mexico",
-      Nicarágua: "Nicaragua",
-      Noruega: "Norway",
-      Panamá: "Panama",
-      "Países Baixos": "Netherlands",
-      "Porto Rico": "Puerto Rico",
-      "Reino Unido": "United Kingdom",
-      Suíça: "Switzerland",
-      Uruguai: "Uruguay",
-      Venezuela: "Venezuela",
-    };
-
-    function countryLabel(name) {
-      if (!name) return "—";
-      return COUNTRY_EN[name] || name;
-    }
-
-    const TIPO_EN = {
-      universidade: "university",
-      museu: "museum",
-      laboratorio: "laboratory",
-      premio: "prize",
-      festival: "festival",
-      associacao: "association",
-      espaco_de_arte: "art space",
-      arquivo: "archive",
-    };
-
-    function tipoLabel(tipo) {
-      if (!tipo) return "";
-      return TIPO_EN[tipo] || tipo.replaceAll("_", " ");
-    }
-    const Y_NORTH_TOP = 18;
-    const Y_NORTH_BOTTOM = 140;
-    const Y_ARTISTS_TOP = 158;
-    const Y_ARTISTS_BOTTOM = 420;
-    const Y_SOUTH_TOP = 440;
-    const Y_SOUTH_BOTTOM = 640;
-    const ARTIST_ROWS = 5;
-
-    function countryTokens(value) {
-      return String(value || "")
-        .split("/")
-        .map((p) => p.trim())
-        .filter(Boolean);
-    }
-
-    function primaryCountry(artist) {
-      return countryTokens(artist.country)[0] || "—";
-    }
-
-    function matchesCountry(artistCountry, selected) {
-      if (!selected) return true;
-      return countryTokens(artistCountry).includes(selected);
-    }
-
-    function shortLabel(text, max = 28) {
-      const s = String(text || "");
-      return s.length > max ? `${s.slice(0, max - 1)}…` : s;
-    }
-
-    function buildIndexes(links) {
-      const byArtist = new Map();
-      const byInstitution = new Map();
-      for (const link of links) {
-        if (!byArtist.has(link.artistId)) byArtist.set(link.artistId, []);
-        byArtist.get(link.artistId).push(link);
-        if (!byInstitution.has(link.institutionId)) byInstitution.set(link.institutionId, []);
-        byInstitution.get(link.institutionId).push(link);
-      }
-      return { byArtist, byInstitution };
-    }
-
-    function institutionKey(id, nodes) {
-      if (nodes.has(`norte:${id}`)) return `norte:${id}`;
-      return `sul:${id}`;
-    }
-
-    function lerp(a, b, t) {
-      return a + (b - a) * t;
-    }
-
-    function clamp(v, a, b) {
-      return Math.max(a, Math.min(b, v));
-    }
-
-    function extent(values, fallback = [0, 1]) {
-      const nums = values.filter((v) => v != null && Number.isFinite(v));
-      if (!nums.length) return fallback;
-      const lo = Math.min(...nums);
-      const hi = Math.max(...nums);
-      return lo === hi ? [lo - 1, hi + 1] : [lo, hi];
-    }
-
-    function railYs(top, bottom, count) {
-      if (count <= 1) return [(top + bottom) / 2];
-      return Array.from({ length: count }, (_, i) => top + ((bottom - top) * i) / (count - 1));
-    }
-
-    function collide(nodes, radius, iterations = 40) {
-      for (let iter = 0; iter < iterations; iter++) {
-        for (let i = 0; i < nodes.length; i++) {
-          for (let j = i + 1; j < nodes.length; j++) {
-            const a = nodes[i];
-            const b = nodes[j];
-            let dx = b.x - a.x;
-            let dy = b.y - a.y;
-            let dist = Math.hypot(dx, dy) || 0.01;
-            const min = radius * 2;
-            if (dist < min) {
-              const push = ((min - dist) / dist) * 0.5;
-              dx *= push;
-              dy *= push;
-              // prefer horizontal separation for same-lat stacks
-              a.x -= dx;
-              b.x += dx;
-              a.y -= dy * 0.25;
-              b.y += dy * 0.25;
-            }
-          }
-        }
-      }
-      return nodes;
-    }
-
-    /** Empacota itens em linhas horizontais centradas. */
-    function packHorizontalRows(items, { left, right, top, bottom, size, gapX, gapY, cols: colsOpt, rows: rowsOpt, sortFn }) {
-      const sorted = [...items].sort(sortFn);
-      const innerW = Math.max(right - left, size);
-      const n = sorted.length;
-      let cols;
-      let rows;
-      if (rowsOpt) {
-        rows = Math.max(1, rowsOpt);
-        cols = Math.max(1, Math.ceil(n / rows));
-      } else {
-        const autoCols = Math.max(
-          1,
-          Math.floor((innerW + gapX) / (size + Math.max(gapX, 0.0001)))
-        );
-        cols = Math.max(1, colsOpt || autoCols);
-        rows = Math.max(1, Math.ceil(n / cols));
-      }
-      const contentH = rows * size + Math.max(rows - 1, 0) * gapY;
-      const availH = Math.max(bottom - top, size);
-      let y0 = top + Math.max(0, (availH - contentH) / 2);
-      if (y0 + contentH > bottom) y0 = Math.max(top, bottom - contentH);
-
-      const contentW = cols * size + Math.max(cols - 1, 0) * gapX;
-      const x0 = left + Math.max(0, (innerW - contentW) / 2);
-
-      return sorted.map((item, i) => {
-        const row = Math.floor(i / cols);
-        const col = i % cols;
-        return {
-          item,
-          x: x0 + col * (size + gapX) + size / 2,
-          y: y0 + row * (size + gapY) + size / 2,
-          row,
-          col,
-        };
-      });
-    }
-
-    /** Institutions: colunas por país (lon); Y pelo centroide de latitude do país. */
-    function placeInstitutions(items, width, top, bottom) {
-      const left = LABEL_W + 24;
-      const right = width - PAD_R;
-      const pad = 10;
-      const gapY = INST_PAD;
-      const countryGap = COUNTRY_GAP;
-      const availW = Math.max(right - left, INST);
-      const bandTop = top + pad;
-      const bandBot = bottom - pad;
-      const bandH = Math.max(bandBot - bandTop, INST);
-
-      const groups = new Map();
-      for (const item of items) {
-        const c = item.country || "—";
-        if (!groups.has(c)) groups.set(c, []);
-        groups.get(c).push(item);
-      }
-
-      const countries = [...groups.entries()]
-        .map(([country, list]) => {
-          const lon =
-            list.reduce((s, d) => s + (d.lon ?? 0), 0) / Math.max(list.length, 1);
-          const lat =
-            list.reduce((s, d) => s + (d.lat ?? 0), 0) / Math.max(list.length, 1);
-          return { country, list, lon, lat };
-        })
-        .sort(
-          (a, b) =>
-            a.lon - b.lon ||
-            b.list.length - a.list.length ||
-            a.country.localeCompare(b.country, "pt")
-        );
-
-      const [latLo, latHi] = extent(
-        countries.map((c) => c.lat),
-        [0, 1]
-      );
-
-      const meta = countries.map(({ country, list, lat, lon }) => {
-        const sorted = [...list].sort((a, b) =>
-          a.name.localeCompare(b.name, "pt")
-        );
-        const n = sorted.length;
-        const cols = Math.max(1, Math.ceil(Math.sqrt(n)));
-        const rows = Math.ceil(n / cols);
-        const w = cols * INST + Math.max(cols - 1, 0) * GAP_X;
-        const h = rows * INST + Math.max(rows - 1, 0) * gapY;
-        return { country, list: sorted, cols, rows, n, w, h, lat, lon };
-      });
-
-      const contentW =
-        meta.reduce((s, m) => s + m.w, 0) +
-        countryGap * Math.max(meta.length - 1, 0);
-      const placed = [];
-      let cursor = left + Math.max(0, (availW - contentW) / 2);
-
-      for (const m of meta) {
-        // latitude alta → mais acima na faixa
-        const t =
-          latHi === latLo ? 0.5 : (latHi - m.lat) / (latHi - latLo);
-        const travel = Math.max(bandH - m.h, 0);
-        let y0 = bandTop + t * travel;
-        y0 = clamp(y0, bandTop, bandBot - m.h);
-
-        m.list.forEach((item, i) => {
-          const col = i % m.cols;
-          const row = Math.floor(i / m.cols);
-          placed.push({
-            item,
-            country: m.country,
-            x: cursor + col * (INST + GAP_X) + INST / 2,
-            y: y0 + row * (INST + gapY) + INST / 2,
-          });
-        });
-
-        cursor += m.w + countryGap;
-      }
-
-      for (const n of placed) {
-        n.x = clamp(n.x, left + INST / 2, right - INST / 2);
-        n.y = clamp(n.y, top + INST / 2, bottom - INST / 2);
-      }
-      return { placed, latLo, latHi, countries: meta.map((m) => m.country) };
-    }
-
-    /** Artistas em grid por país, com COUNTRY_GAP entre países. */
-    function placeArtists(items, widthHint) {
-      const width = Math.max(widthHint, 320);
-      const left = LABEL_W + 24;
-      const right = width - PAD_R;
-      const midX = (left + right) / 2;
-      const midY = (Y_ARTISTS_TOP + Y_ARTISTS_BOTTOM) / 2;
-      const gapX = GAP_X;
-      const gapY = COLLIDE_PAD;
-      const countryGap = COUNTRY_GAP;
-      const top = Y_ARTISTS_TOP + 8;
-      const bottom = Y_ARTISTS_BOTTOM - 8;
-      const bandH = Math.max(bottom - top, NODE);
-      const availW = Math.max(right - left, NODE);
-
-      const groups = new Map();
-      for (const item of items) {
-        const c = primaryCountry(item);
-        if (!groups.has(c)) groups.set(c, []);
-        groups.get(c).push(item);
-      }
-
-      const countries = [...groups.entries()]
-        .sort(
-          (a, b) =>
-            b[1].length - a[1].length || a[0].localeCompare(b[0], "pt")
-        )
-        .map(([country]) => country);
-
-      const meta = countries.map((country) => {
-        const list = [...groups.get(country)].sort((a, b) =>
-          a.name.localeCompare(b.name, "pt")
-        );
-        const n = list.length;
-        const rows = Math.min(ARTIST_ROWS, Math.max(1, n));
-        const cols = Math.max(1, Math.ceil(n / rows));
-        const w = cols * NODE + Math.max(cols - 1, 0) * gapX;
-        const h = rows * NODE + Math.max(rows - 1, 0) * gapY;
-        return { country, list, cols, rows, w, h };
-      });
-
-      const contentW =
-        meta.reduce((s, m) => s + m.w, 0) +
-        countryGap * Math.max(meta.length - 1, 0);
-      let cursor = left + Math.max(0, (availW - contentW) / 2);
-      const placed = [];
-
-      for (const m of meta) {
-        const y0 = top + Math.max(0, (bandH - m.h) / 2);
-        m.list.forEach((item, i) => {
-          const col = i % m.cols;
-          const row = Math.floor(i / m.cols);
-          placed.push({
-            item,
-            country: m.country,
-            x: cursor + col * (NODE + gapX) + NODE / 2,
-            y: y0 + row * (NODE + gapY) + NODE / 2,
-            offsetX: 0,
-            offsetY: 0,
-          });
-        });
-        cursor += m.w + countryGap;
-      }
-
-      for (const p of placed) {
-        p.x = clamp(p.x, left + NODE / 2, right - NODE / 2);
-        p.y = clamp(p.y, top + NODE / 2, bottom - NODE / 2);
-        p.offsetX = p.x - midX;
-        p.offsetY = p.y - midY;
-      }
-
-      return {
-        placed,
-        labels: [],
-        countries,
-        midX,
-        midY,
-        width,
-      };
-    }
-
-    function convexHull(points) {
-      const pts = points
-        .map((p) => ({ x: p.x, y: p.y }))
-        .sort((a, b) => (a.x === b.x ? a.y - b.y : a.x - b.x));
-      if (pts.length <= 1) return pts;
-      const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
-      const lower = [];
-      for (const p of pts) {
-        while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
-        lower.push(p);
-      }
-      const upper = [];
-      for (let i = pts.length - 1; i >= 0; i--) {
-        const p = pts[i];
-        while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
-        upper.push(p);
-      }
-      upper.pop();
-      lower.pop();
-      return lower.concat(upper);
-    }
-
-    function padHull(hull, pad) {
-      if (hull.length === 0) return [];
-      if (hull.length === 1) {
-        const p = hull[0];
-        return [
-          { x: p.x - pad, y: p.y },
-          { x: p.x, y: p.y - pad },
-          { x: p.x + pad, y: p.y },
-          { x: p.x, y: p.y + pad },
-        ];
-      }
-      if (hull.length === 2) {
-        const [a, b] = hull;
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const len = Math.hypot(dx, dy) || 1;
-        const nx = (dy / len) * pad;
-        const ny = (-dx / len) * pad;
-        return [
-          { x: a.x + nx, y: a.y + ny },
-          { x: b.x + nx, y: b.y + ny },
-          { x: b.x - nx, y: b.y - ny },
-          { x: a.x - nx, y: a.y - ny },
-        ];
-      }
-      // offset uniforme nas normais (leque limpo, como no mockup)
-      const n = hull.length;
-      const out = [];
-      for (let i = 0; i < n; i++) {
-        const prev = hull[(i - 1 + n) % n];
-        const cur = hull[i];
-        const next = hull[(i + 1) % n];
-        const e1x = cur.x - prev.x;
-        const e1y = cur.y - prev.y;
-        const e2x = next.x - cur.x;
-        const e2y = next.y - cur.y;
-        const l1 = Math.hypot(e1x, e1y) || 1;
-        const l2 = Math.hypot(e2x, e2y) || 1;
-        // normal externa (polígono CCW)
-        const n1x = e1y / l1;
-        const n1y = -e1x / l1;
-        const n2x = e2y / l2;
-        const n2y = -e2x / l2;
-        let nx = n1x + n2x;
-        let ny = n1y + n2y;
-        const len = Math.hypot(nx, ny) || 1;
-        out.push({
-          x: cur.x + (nx / len) * pad,
-          y: cur.y + (ny / len) * pad,
-        });
-      }
-      return out;
-    }
-
-    function viewportWidth() {
-      const wrap = document.querySelector(".viz-wrap");
-      const w = wrap ? wrap.clientWidth : 0;
-      return Math.max(w || window.innerWidth - 48, 320);
-    }
-
     function populateCountryFilter(artists) {
       const select = document.getElementById("country-filter");
       const panel = document.getElementById("country-panel");
@@ -1149,109 +518,6 @@
         );
       }
       trigger.textContent = "All Countries";
-    }
-
-    function menuItemEl({ value, label, mark, markClass = "", meta = "", selected = false, id = "" }) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "menu-item" + (selected ? " is-selected" : "");
-      btn.dataset.value = value;
-      if (id) btn.dataset.id = id;
-      btn.setAttribute("role", "option");
-
-      const markEl = document.createElement("span");
-      markEl.className = "menu-item-mark" + (markClass ? ` ${markClass}` : "");
-      markEl.textContent = mark || (label[0] || "?").toUpperCase();
-      btn.appendChild(markEl);
-
-      const labelEl = document.createElement("span");
-      labelEl.className = "menu-item-label";
-      labelEl.textContent = label;
-      btn.appendChild(labelEl);
-
-      if (meta) {
-        const metaEl = document.createElement("span");
-        metaEl.className = "menu-item-meta";
-        metaEl.textContent = meta;
-        btn.appendChild(metaEl);
-      }
-      return btn;
-    }
-
-    function menuSepEl() {
-      const sep = document.createElement("div");
-      sep.className = "menu-sep";
-      sep.setAttribute("role", "separator");
-      return sep;
-    }
-
-    function normalizeSearch(s) {
-      return String(s || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .trim();
-    }
-
-    function closeAllMenus(except = null) {
-      for (const menu of document.querySelectorAll(".menu.is-open")) {
-        if (except && menu === except) continue;
-        menu.classList.remove("is-open");
-        const t = menu.querySelector(".menu-trigger");
-        if (t) t.setAttribute("aria-expanded", "false");
-      }
-    }
-
-    function openMenu(menu) {
-      closeAllMenus(menu);
-      menu.classList.add("is-open");
-      const t = menu.querySelector(".menu-trigger");
-      if (t) t.setAttribute("aria-expanded", "true");
-    }
-
-    function filterItems(items, query, getLabel) {
-      const q = normalizeSearch(query);
-      if (!q) return items.slice(0, 40);
-      return items
-        .map((it) => {
-          const label = normalizeSearch(getLabel(it));
-          const name = normalizeSearch(it.name);
-          let score = 0;
-          if (name === q || label === q) score = 3;
-          else if (name.startsWith(q) || label.startsWith(q)) score = 2;
-          else if (name.includes(q) || label.includes(q)) score = 1;
-          return { it, score };
-        })
-        .filter((x) => x.score > 0)
-        .sort(
-          (a, b) =>
-            b.score - a.score || a.it.name.localeCompare(b.it.name, "pt")
-        )
-        .slice(0, 40)
-        .map((x) => x.it);
-    }
-
-    function fillSearchPanel(panel, items, { getLabel, getMark, getMeta, getId }) {
-      panel.innerHTML = "";
-      if (!items.length) {
-        const empty = document.createElement("div");
-        empty.className = "menu-empty";
-        empty.textContent = "No results";
-        panel.appendChild(empty);
-        return;
-      }
-      items.forEach((it, i) => {
-        if (i > 0 && i % 8 === 0) panel.appendChild(menuSepEl());
-        panel.appendChild(
-          menuItemEl({
-            value: getLabel(it),
-            label: getLabel(it),
-            mark: getMark(it),
-            meta: getMeta ? getMeta(it) : "",
-            id: getId(it),
-          })
-        );
-      });
     }
 
     // Regra única do "Hide unconfirmed artists and collectives": com o checkbox ligado, só status "aprovado" fica visível.
@@ -1571,7 +837,6 @@
       const searchArtist = document.getElementById("search-artist");
       const searchInst = document.getElementById("search-institution");
       const tip = document.getElementById("tooltip");
-      const { byArtist } = buildIndexes(data.links || []);
       let pinned = null;
       // Map-only multiple selection. Survives redraws; ids hidden by a filter are dropped, never restored.
       const multiToggle = document.getElementById("multi-select");
@@ -1582,30 +847,19 @@
         selectInstitution: null,
       };
 
-      const documentary = document.getElementById("documentary");
       const verifiedOnly = document.getElementById("verified-only");
       const hideUnconfirmed = document.getElementById("hide-unconfirmed-artists");
-      const connection = document.getElementById("connection");
       const record = document.getElementById("record");
       function showRecord(a) {
         record.href = a ? "revisao.html?id=" + encodeURIComponent(a.id) : "revisao.html";
-        record.textContent = a ? "Open record · " + a.name : "Review records";
-      }
-      function category(a) {
-        if (a.sem_vinculo_registrado) return "unlinked";
-        return byArtist.get(a.id).some(l => l.verificacao === "confirmado") ? "confirmed" : "unconfirmed";
-      }
-      function inCategory(a) {
-        if (connection.value === "other") return !a.universidade_confirmada && category(a) === "confirmed";
-        if (connection.value === "university") return a.universidade_confirmada;
-        return !connection.value || category(a) === connection.value;
+        record.title = a ? "Open record · " + a.name : "Browse records";
       }
       // Registro de revisão (status_revisao, vindo de data/revisao.json via o grafo): só "aprovado" fica visível quando ligado.
       function hiddenAsUnconfirmed(a) {
         return hiddenByReviewStatus(a);
       }
       function filteredArtists() {
-        return data.artists.filter((a) => matchesCountry(a.country, select.value) && inCategory(a) && !hiddenAsUnconfirmed(a));
+        return data.artists.filter((a) => matchesCountry(a.country, select.value) && !hiddenAsUnconfirmed(a));
       }
 
       const artistById = new Map(data.artists.map((a) => [a.id, a]));
@@ -1621,6 +875,9 @@
           ? `${multiIds.size} selected`
           : "Click circles or search to add artists";
         document.getElementById("multi-clear").hidden = !multiIds.size;
+        const posterLink = document.getElementById("multi-poster");
+        posterLink.hidden = !multiIds.size;
+        posterLink.href = "poster.html?" + new URLSearchParams({ artists:[...multiIds].join(",") });
         const names = document.getElementById("multi-names");
         names.innerHTML = "";
         for (const id of multiIds) {
@@ -1640,8 +897,19 @@
       artistSearch.visible = (a) => filteredArtists().includes(a);
       artistSearch.selected = (id) => multiIds.has(id);
 
-      function showTip(html, x, y) {
-        tip.innerHTML = html;
+      function showTip(content, x, y, artist = null) {
+        if (tip.dataset.artist && !artist) return;
+        if (typeof content === "string") tip.innerHTML = content;
+        else tip.replaceChildren(content);
+        tip.classList.toggle("is-selected", !!artist);
+        if (artist) {
+          tip.dataset.artist = artist.id;
+          const link = document.createElement("a");
+          link.className = "visit-record";
+          link.textContent = "Visit record";
+          link.href = "revisao.html?id=" + encodeURIComponent(artist.id);
+          tip.append(link);
+        }
         tip.style.display = "block";
         const pad = 12;
         let left = x + pad;
@@ -1651,12 +919,31 @@
         const r = tip.getBoundingClientRect();
         if (left + r.width > window.innerWidth - 8) left = x - r.width - pad;
         if (top + r.height > window.innerHeight - 8) top = y - r.height - pad;
-        tip.style.left = `${left}px`;
-        tip.style.top = `${top}px`;
+        tip.style.left = `${Math.max(8, Math.min(left, window.innerWidth - r.width - 8))}px`;
+        tip.style.top = `${Math.max(8, Math.min(top, window.innerHeight - r.height - 8))}px`;
       }
 
-      function hideTip() {
+      function showArtistTip(artist, x, y, selected = false) {
+        if (selected && document.querySelector(".viz-wrap").hidden) return;
+        const content = document.createElement("div");
+        const name = document.createElement("strong");
+        name.textContent = artist.name;
+        const life = artist.birth ? `${artist.birth}${artist.death ? `–${artist.death}` : "–"}` : "";
+        content.append(name, document.createElement("br"),
+          countryLabel(artist.country) + (artist.sem_vinculo_registrado ? " · No recorded link" : "") + (life ? ` · ${life}` : ""));
+        showTip(content, x, y, selected ? artist : null);
+      }
+
+      function showSelectedArtistTip(node) {
+        const box = node.el.getBoundingClientRect();
+        showArtistTip(node.item, box.left + box.width / 2, box.top + box.height / 2, true);
+      }
+
+      function hideTip(force = false) {
+        if (tip.dataset.artist && force !== true) return;
         tip.style.display = "none";
+        tip.classList.remove("is-selected");
+        delete tip.dataset.artist;
       }
 
       const networkView = document.getElementById("network-view");
@@ -1689,12 +976,15 @@
         for (const key of Object.keys(VIEWS)) document.getElementById("view-" + key).setAttribute("aria-pressed", String(key === view));
         const showNetwork = view === "network";
         const showCoex = view === "coex";
+        document.getElementById("view-network").setAttribute("aria-pressed", String(showNetwork || showCoex));
+        document.getElementById("network-all").setAttribute("aria-pressed", String(showNetwork));
+        document.getElementById("network-modes").hidden = view === "map";
         document.querySelector(".viz-wrap").hidden = view !== "map";
         networkView.hidden = !showNetwork;
         coexView.hidden = !showCoex;
         // These summarise every role, so they stay out of the exhibitions-only view.
         for (const id of ["meta", "unlinked-count", "infra-analysis"]) document.getElementById(id).hidden = showCoex;
-        hideTip();
+        hideTip(true);
         renderMultiBar();
         network.setActive(showNetwork);
         coex.setActive(showCoex);
@@ -1706,8 +996,12 @@
         if (view !== "map") return;
         // Só redesenha se a janela mudou enquanto o mapa estava oculto; assim a seleção do mapa se mantém.
         if (window.innerWidth !== drawnWidth) draw();
-        else if (multiToggle.checked && pinned?.kind !== "institution") showMultiRecord();
-        else showRecord(pinned && pinned.kind === "artist" ? data.artists.find((a) => a.id === pinned.id) : null);
+        else if (multiToggle.checked && pinned?.kind !== "institution") actions.restoreMulti();
+        else {
+          const artist = pinned?.kind === "artist" ? artistById.get(pinned.id) : null;
+          showRecord(artist);
+          if (artist) actions.selectArtist(artist.id);
+        }
       }
 
       function goToView(view) {
@@ -1717,38 +1011,62 @@
       }
 
       let drawnWidth = 0;
+      let mobileCountry = "Brasil";
+      let mobileCountries = [];
+      function browseCountry(step) {
+        if (mobileCountries.length < 2) return;
+        const index = mobileCountries.indexOf(mobileCountry);
+        mobileCountry = mobileCountries[(index + step + mobileCountries.length) % mobileCountries.length];
+        draw();
+      }
+      document.getElementById("country-prev").addEventListener("click", () => browseCountry(-1));
+      document.getElementById("country-next").addEventListener("click", () => browseCountry(1));
 
       function draw() {
         drawnWidth = window.innerWidth;
         root.innerHTML = "";
-        hideTip();
+        hideTip(true);
         pinned = null;
 
         showRecord(null);
-        const artists = filteredArtists();
+        const allArtists = filteredArtists();
+        const mobile = window.matchMedia("(max-width:900px)").matches;
+        mobileCountries = select.value ? (allArtists.length ? [select.value] : []) : [...new Set(allArtists.map(primaryCountry))].sort((a,b) => countryLabel(a).localeCompare(countryLabel(b), "en"));
+        if (!mobileCountries.includes(mobileCountry)) mobileCountry = mobileCountries[0] || "";
+        const artists = mobile && !select.value ? allArtists.filter((a) => primaryCountry(a) === mobileCountry) : allArtists;
+        const LABEL_W = mobile ? 0 : 132;
+        const PAD_R = mobile ? 0 : 48;
+        const HEIGHT = mobile ? 610 : 660;
+        const INST = mobile ? 4 : 8;
+        const NODE = mobile ? 8 : 9;
+        const Y_NORTH_TOP = mobile ? 45 : 18;
+        const Y_NORTH_BOTTOM = mobile ? 170 : 140;
+        const Y_SOUTH_TOP = mobile ? 375 : 440;
+        const Y_SOUTH_BOTTOM = mobile ? 515 : 640;
+        const mobileLayout = mobile ? placeMobileMap(artists, data.institutions) : null;
+        for (const id of ["country-prev", "country-next"]) document.getElementById(id).disabled = mobileCountries.length < 2;
+        document.getElementById("mobile-country-status").textContent = mobile ? `Artists · ${countryLabel(mobileCountry)} · ${artists.length} records` : "";
         document.getElementById("unlinked-count").textContent =
-          artists.filter(a => a.sem_vinculo_registrado).length + " with no recorded link";
+          allArtists.filter(a => a.sem_vinculo_registrado).length + " with no recorded link";
         const norte = data.institutions.norte;
         const sul = data.institutions.sul;
-        const widthHint = viewportWidth();
-        const artistPack = placeArtists(artists, widthHint);
+        const artistPack = mobileLayout ? mobileLayout.artistPack : placeArtists(artists, MAP_WIDTH);
         const width = artistPack.width;
 
 
-        const ids = new Set(artists.map(a => a.id));
+        const ids = new Set(allArtists.map(a => a.id));
         const linksShown = data.links.filter(l => ids.has(l.artistId) &&
-          (!(verifiedOnly.checked || documentary.checked) || l.verificacao === "confirmado") &&
-          (!documentary.checked || l.perfil_fonte === "institucional_ou_acadêmica"));
+          (!verifiedOnly.checked || l.verificacao === "confirmado"));
         const activeLinks = buildIndexes(linksShown).byArtist;
-        renderAnalysis(data, artists, linksShown);
+        renderAnalysis(data, allArtists, linksShown);
         const counts = network.setData({
-          artists,
+          artists: allArtists,
           institutions: [...norte, ...sul],
           links: linksShown,
           unmappedIso: Object.keys(data.meta.unknownInstitutionIso || {}),
         });
         const shared = coex.setData({
-          artists,
+          artists: allArtists,
           institutions: [...norte, ...sul],
           links: linksShown,
           unmappedIso: Object.keys(data.meta.unknownInstitutionIso || {}),
@@ -1761,7 +1079,7 @@
         document.getElementById("net-summary").textContent =
           `${counts.records} records · ${counts.institutions} institutions · ${counts.edges} connections`;
         document.getElementById("meta").textContent =
-          `${artists.length} entries · ${new Set(linksShown.map(l => l.artistId)).size} linked · ${new Set(linksShown.map(l => l.institutionId)).size} linked institutions · ${linksShown.length} links · ${linksShown.filter(l => l.verificacao === "confirmado").length} confirmed`;
+          `${allArtists.length} entries · ${new Set(linksShown.map(l => l.artistId)).size} linked · ${new Set(linksShown.map(l => l.institutionId)).size} linked institutions · ${linksShown.length} links · ${linksShown.filter(l => l.verificacao === "confirmado").length} confirmed`;
 
         const ns = "http://www.w3.org/2000/svg";
         const svg = document.createElementNS(ns, "svg");
@@ -1789,12 +1107,15 @@
           add("line", { class: "rail", x1: LABEL_W, y1: y, x2: width - PAD_R, y2: y });
         }
 
-        add("text", { class: "lane-label", x: 0, y: (Y_NORTH_TOP + Y_NORTH_BOTTOM) / 2 + 4 })
-          .textContent = "Global North + international / unassigned institutions";
-        add("text", { class: "lane-label", x: 0, y: (Y_ARTISTS_TOP + Y_ARTISTS_BOTTOM) / 2 })
-          .textContent = "Artists";
-        add("text", { class: "lane-label", x: 0, y: (Y_SOUTH_TOP + Y_SOUTH_BOTTOM) / 2 + 4 })
-          .textContent = "Global South institutions";
+        const laneLabel = (text, y) => add("text", {
+          class:"lane-label", x:mobile ? width/2 : 0, y,
+          "text-anchor":mobile ? "middle" : "start",
+          style:mobile ? "font-size:14px" : "",
+        }).textContent = text;
+        laneLabel("Global North Institutions", mobile ? 23 : (Y_NORTH_TOP + Y_NORTH_BOTTOM)/2 + 4);
+        laneLabel("Artists", mobile ? 333 : (Y_ARTISTS_TOP + Y_ARTISTS_BOTTOM)/2);
+        if (mobile) laneLabel(mobileCountry ? countryLabel(mobileCountry) : "No artists", 349);
+        laneLabel("Global South Institutions", mobile ? 563 : (Y_SOUTH_TOP + Y_SOUTH_BOTTOM)/2 + 4);
 
         const hullLayer = add("g", { class: "hulls" });
         const guideLayer = add("g", { class: "guides" });
@@ -1803,8 +1124,8 @@
         const artistLayer = add("g", { class: "artists" });
         const labelLayer = add("g", { class: "labels" });
 
-        const northPack = placeInstitutions(norte, width, Y_NORTH_TOP, Y_NORTH_BOTTOM);
-        const southPack = placeInstitutions(sul, width, Y_SOUTH_TOP, Y_SOUTH_BOTTOM);
+        const northPack = mobileLayout ? mobileLayout.northPack : placeInstitutions(norte, width, Y_NORTH_TOP, Y_NORTH_BOTTOM);
+        const southPack = mobileLayout ? mobileLayout.southPack : placeInstitutions(sul, width, Y_SOUTH_TOP, Y_SOUTH_BOTTOM);
 
         const nodes = new Map();
 
@@ -1864,14 +1185,7 @@
             lane: "artistas",
           });
           el.addEventListener("pointerenter", (e) => {
-            const life = item.birth
-              ? `${item.birth}${item.death ? `–${item.death}` : "–"}`
-              : "";
-            showTip(
-              `<strong>${item.name}</strong><br>${countryLabel(item.country)}${item.sem_vinculo_registrado ? " · No recorded link" : ""}${life ? ` · ${life}` : ""}`,
-              e.clientX,
-              e.clientY
-            );
+            showArtistTip(item, e.clientX, e.clientY);
           });
           el.addEventListener("pointerleave", hideTip);
           el.addEventListener("click", (e) => {
@@ -2141,6 +1455,7 @@
         }
 
         function clearFocus() {
+          hideTip(true);
           svg.classList.remove("is-active");
           for (const n of nodes.values()) n.el.classList.remove("active");
           linkLayer.innerHTML = "";
@@ -2199,6 +1514,7 @@
           }
           if (chosen.length === 1) {
             drawFocus(chosen[0], linkedInstitutionsFor(chosen[0].item.id));
+            showSelectedArtistTip(chosen[0]);
             return;
           }
           svg.classList.add("is-active");
@@ -2279,7 +1595,10 @@
           if (force && pinned && pinned.kind === "artist" && pinned.id === id) {
             const artistNode = nodes.get(`artistas:${id}`);
             const institutions = linkedInstitutionsFor(id);
-            if (artistNode) drawFocus(artistNode, institutions);
+            if (artistNode) {
+              drawFocus(artistNode, institutions);
+              showSelectedArtistTip(artistNode);
+            }
             return;
           }
 
@@ -2287,6 +1606,7 @@
           const artistNode = nodes.get(`artistas:${id}`);
           if (!artistNode) return;
           showRecord(artistNode.item);
+          showSelectedArtistTip(artistNode);
 
           const { artistTargets, labelTargets, instTargets } =
             targetsForSelection(id);
@@ -2397,7 +1717,7 @@
 
         root.appendChild(svg);
 
-        const drawn = new Set(artists.map((a) => a.id));
+        const drawn = new Set(allArtists.map((a) => a.id));
         for (const id of [...multiIds]) if (!drawn.has(id)) multiIds.delete(id);
         if (multiToggle.checked) drawMulti();
         else renderMultiBar();
@@ -2412,12 +1732,14 @@
           // Adds to the selection; never loosens a filter to reveal a hidden artist.
           searchArtist.value = "";
           searchInst.value = "";
-          if (filteredArtists().includes(hit)) actions.selectArtist(hit.id);
+          if (filteredArtists().includes(hit)) {
+            if (window.matchMedia("(max-width:900px)").matches && !select.value && mobileCountry !== primaryCountry(hit)) {
+              mobileCountry = primaryCountry(hit);
+              draw();
+            }
+            actions.selectArtist(hit.id);
+          }
           return;
-        }
-        if (!inCategory(hit)) {
-          connection.value = "";
-          draw();
         }
         if (select.value && !matchesCountry(hit.country, select.value)) {
           select.value = "";
@@ -2426,6 +1748,10 @@
           for (const item of document.querySelectorAll("#country-panel .menu-item")) {
             item.classList.toggle("is-selected", item.dataset.value === "");
           }
+          draw();
+        }
+        if (window.matchMedia("(max-width:900px)").matches && !select.value && mobileCountry !== primaryCountry(hit)) {
+          mobileCountry = primaryCountry(hit);
           draw();
         }
         searchArtist.value = hit.name;
@@ -2466,20 +1792,17 @@
         multiIds.clear();
         actions.restoreMulti();
       });
-      documentary.addEventListener("change", () => {
-        if (documentary.checked) verifiedOnly.checked = true;
-        verifiedOnly.disabled = documentary.checked;
-        draw();
-      });
       verifiedOnly.addEventListener("change", draw);
       hideUnconfirmed.addEventListener("change", draw);
-      connection.addEventListener("change", draw);
       select.addEventListener("change", draw);
       window.addEventListener("resize", () => {
         clearTimeout(window.__vizResize);
         window.__vizResize = setTimeout(() => { if (!document.querySelector(".viz-wrap").hidden) draw(); }, 100);
       });
-      for (const view of Object.keys(VIEWS)) document.getElementById("view-" + view).addEventListener("click", () => goToView(view));
+      for (const view of Object.keys(VIEWS)) document.getElementById("view-" + view).addEventListener("click", () => {
+        goToView(view);
+      });
+      document.getElementById("network-all").addEventListener("click", () => goToView("network"));
       window.addEventListener("popstate", () => setView(viewFromHash()));
       window.addEventListener("hashchange", () => setView(viewFromHash()));
       document.getElementById("coex-zoom-in").addEventListener("click", () => coex.zoom(1.25));
@@ -2535,6 +1858,17 @@
         const individuals = data.artists.filter(a => a.type === "Individual").length;
         document.getElementById("coverage").textContent =
           `${individuals} individuals and ${data.artists.length - individuals} collective entries. ${new Set(data.links.map(l => l.artistId)).size} have institutional links.`;
+        const status = s => data.links.filter(l => l.verificacao === s).length.toLocaleString("en");
+        document.getElementById("link-status").textContent =
+          `Now: ${status("confirmado")} confirmed, ${status("parcial")} partial and ${status("contradito")} contradicted.`;
+        for (const x of (data.meta.publications || { consulted: [] }).consulted) {
+          const li = document.createElement("li");
+          const node = document.createElement(x.url ? "a" : "span");
+          if (x.url) { node.href = x.url; node.target = "_blank"; node.rel = "noopener"; }
+          node.textContent = x.citacao;
+          li.append(node);
+          document.getElementById("publications").append(li);
+        }
         populateCountryFilter(data.artists);
         setupMenus(data);
         render(data);
