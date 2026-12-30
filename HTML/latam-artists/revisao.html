@@ -35,6 +35,8 @@
   h2 { font-size:12px; font-weight:500; color:var(--sub); margin:14px 0 4px; } h2:first-child { margin-top:0; }
   .corpo p { max-width:68ch; } ul { list-style:none; } li { padding:3px 0; }
   figure { margin:6px 0 12px; } img { max-width:100%; max-height:280px; display:block; } figcaption { color:var(--sub); font-size:12px; margin-top:4px; }
+  .view-switch:has(#view-decidir:not([hidden])) { grid-template-columns:repeat(3,minmax(64px,auto)) minmax(120px,auto); }
+  .grupo { margin:28px 0 8px; } .grupo + p { margin:0 0 12px; max-width:75ch; }
   .avaliacao { grid-column:1/-1; border:1px solid var(--ink); padding:14px 16px; } .avaliacao .marca { margin-top:10px; }
   .marca { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px; border-top:1px solid var(--line); padding-top:12px; }
   .marca textarea { flex:1 1 260px; min-height:36px; resize:vertical; }
@@ -74,6 +76,7 @@
       <a href="index.html" id="view-map">Map</a>
       <a href="index.html#network" id="view-network">Network</a>
       <a href="revisao.html" id="view-list" aria-current="page">List</a>
+      <a href="revisao.html?decidir" id="view-decidir" hidden>To decide</a>
     </nav>
     <div class="primary-filters">
       <select id="fp" class="country-filter-native" aria-hidden="true" tabindex="-1">
@@ -430,19 +433,13 @@ function corpo(a, marcaEl) {
       f.append(link(o.titulo + (o.ano ? " (" + o.ano + ")" : ""), o.pagina_url));
       if (o.descricao_pt) f.append(el("p", o.descricao_pt));
       if (o.imagem) {
+        // Uma linha: autor da foto (se conhecido), fonte e licença. O detalhe fica em obras/**/creditos.csv.
         const cap = el("figcaption"), url = o.foto_url || o.pagina_url;
-        const cc = (o.licenca || "").match(/^CC[ -](BY(?:-SA)?)[ -](\d\.\d)/i);
-        const license = cc ? "https://creativecommons.org/licenses/" + cc[1].toLowerCase() + "/" + cc[2] + "/" :
-          /^CC0/.test(o.licenca) ? "https://creativecommons.org/publicdomain/zero/1.0/" : url;
-        cap.append("Foto: ", link(o.credito || "não identificado", url), " · Fonte: ", el("span", origem(url)), " · Licença da foto: ", link(o.licenca || "sem licença", license));
-        // A licença da foto não cobre a obra fotografada: o aviso aparece em todas as imagens.
-        const uso = { aberta: "Uso: licença aberta declarada na fonte.", nao_comercial: "Uso: a fonte permite só uso não comercial.",
-          nao_declarada: "Uso: nenhuma licença declarada na fonte. A imagem aparece com a origem, sem autorização confirmada." }[o.situacao_uso];
-        const linha = el("div", uso, o.situacao_uso === "nao_declarada" ? "bad" : null);
-        if (o.termos_url) linha.append(" ", link("Termos", o.termos_url));
-        cap.append(linha);
-        cap.append(el("div", "Direitos da obra: não verificados. A licença, quando existe, vale para a foto, não para a obra.", "unlinked"));
-        if (o.restricoes) cap.append(el("div", "Nota da pesquisa: " + o.restricoes, "sub"));
+        const cc = (o.licenca || "").match(/CC0|CC BY(?:-[A-Z]+)*(?: \d\.\d)?/);
+        const uso = cc ? cc[0] : { aberta:"domínio público", nao_comercial:"uso não comercial" }[o.situacao_uso] || "sem licença informada";
+        const autor = (o.credito || "").replace(/\s*\(.*$/, "");
+        if (autor && !/^n[ãa]o /i.test(autor)) cap.append("Foto: " + autor + " · ");
+        cap.append(link(origem(url), url), " · ", o.termos_url && o.situacao_uso !== "nao_declarada" ? link(uso, o.termos_url) : uso);
         f.append(cap);
       }
       d.append(f);
@@ -465,14 +462,39 @@ function corpo(a, marcaEl) {
   if (a.site) secao(d, "Site", [link(a.site, /^https?:/i.test(a.site) ? a.site : "https://" + a.site)]);
   c.append(metadata);
   const decisao = marcar(a, marcaEl), v = a.avaliacao;
+  if (modoDecidir && decidir?.[a.id]) { const p = pareceres(a); p.append(decisao); c.append(p, e, d); return c; }
   if (!v) { c.append(e, d, decisao); return c; }
   // A pergunta e os botões de decisão vêm antes da ficha.
   const caixa = el("section", null, "avaliacao"), fonte = el("p", "Obra examinada: ", "sub");
   fonte.append(link(v.obra, v.url));
-  caixa.append(el("h2", "Em avaliação: " + ({ video:"cabe na regra de vídeo?", vinculo:"tem vínculo com alguma instituição?", pratica:"tem prática continuada em mídia arte?" }[v.regra] || "entra na lista?")),
-    el("p", (v.parecer === "nao_cabe" ? "Parece não caber. " : "Em dúvida. ") + v.motivo), fonte,
+  caixa.append(el("h2", (v.parecer === "fora" ? "Fora da lista: " : "Em avaliação: ") + ({ video:"cabe na regra de vídeo?", vinculo:"tem vínculo com alguma instituição?", pratica:"tem prática continuada em mídia arte?" }[v.regra] || "entra na lista?")),
+    el("p", ({ nao_cabe:"Parece não caber. ", fora:"Decisão do pesquisador. " }[v.parecer] || "Em dúvida. ") + v.motivo), fonte,
     el("p", "Aceitar = volta à visualização. Rejeitar = sai da lista. Verificar = pesquisar mais. A mudança só vale depois de integrada à base.", "sub"), decisao);
   c.append(caixa, e, d); return c;
+}
+// Aba "Para decidir": arquivo de trabalho opcional. Sem ele (site público), a aba não aparece.
+let decidir = null;
+const modoDecidir = new URLSearchParams(location.search).has("decidir");
+const GRUPOS = [
+  ["discordam", "As conferências discordam", "Fora da visualização. Uma conferência ficou em dúvida e a outra aprovou."],
+  ["duvida", "Em dúvida", "Fora da visualização. Falta prova de prática, de obra ou de vínculo."],
+  ["fronteira", "Na visualização, mas contestáveis", "Passaram nas regras. Um especialista pode questionar."],
+  ["reconhecimento", "Reconhecimento a confirmar", "Na visualização. Ainda sem exposição, prêmio ou acervo confirmado em instituição reconhecida."]];
+const grupoDe = (a) => GRUPOS.findIndex(([g]) => g === decidir[a.id].grupo);
+function pareceres(a) {
+  const x = decidir[a.id], caixa = el("section", null, "avaliacao");
+  caixa.append(el("h2", GRUPOS[grupoDe(a)][1]), ...x.motivos.map((m) => el("p", m.texto)));
+  x.conferencias.forEach((c, n) => {
+    const veredito = { passa:"passa", nao_passa:"não passa", indeciso:"indeciso" }[c.veredito] || c.veredito;
+    secao(caixa, `Conferência ${n + 1}${veredito ? ": " + veredito : ""}${c.pratica ? " · prática " + c.pratica : ""}`, [
+      ...c.obras.map((o) => [link(o.titulo + (o.ano ? " (" + o.ano + ")" : ""), o.url), el("div", o.tipo, "sub")]),
+      ...(c.independente ? [["Fonte independente: ", link(c.independente, c.url_independente)]] : []),
+      ...(c.vinculo ? [["Instituição: ", link(c.vinculo, c.url_vinculo), ...(c.vinculo2 ? [" · ", link(c.vinculo2, c.url_vinculo2)] : [])]] : []),
+      ...(c.nota ? [el("span", c.nota, "sub")] : [])]);
+  });
+  if (!x.conferencias.length) caixa.append(el("p", "Ainda sem conferência completa.", "sub"));
+  caixa.append(el("p", "Aceitar = fica ou volta à visualização. Rejeitar = sai. Verificar = pesquisar mais. A mudança só vale depois de integrada à base.", "sub"));
+  return caixa;
 }
 let vis = 0;
 function contar() {
@@ -485,6 +507,7 @@ function contar() {
 // Registros em avaliação só aparecem no filtro próprio ou por link direto (?id=).
 const focoId = new URLSearchParams(location.search).get("id");
 function visivel(a) {
+  if (modoDecidir && decidir) return !!decidir[a.id];
   if ($("avaliacao").checked) return !!a.avaliacao;
   return a.id === focoId || (!a.avaliacao && ($("outros").checked || ["artista", "coletivo"].includes(a.natureza)));
 }
@@ -495,11 +518,12 @@ function lista() {
       ($("infra").value === "other" && !a.n_universidades && a._infra === "confirmed") ||
       ($("infra").value === "university" && a.n_universidades > 0)) &&
     ((!$("docs").checked && !$("audit").value) || a.vinculos.some(matchesAudit)) && (!s || a.status === s) && visivel(a) && matchesCountry(a.pais, p) && listHeader.matches(a) && (!k || a.tipo === k) && passaDecisao(a.id, m) && t.every((x) => a._t.includes(x)));
+  if (modoDecidir && decidir) r.sort((x, y) => grupoDe(x) - grupoDe(y));
   vis = r.length;
   graficoFontes(r);
   const abertos = new Set([...document.querySelectorAll("#lista details[open]")].map((d) => d.dataset.id));
   pintores.clear();
-  $("lista").replaceChildren(...(r.length ? r.map((a) => {
+  $("lista").replaceChildren(...(r.length ? r.flatMap((a, n) => {
     const d = el("details"), h = el("summary"), marcaEl = el("span", null, "dec");
     const pintaResumo = () => { marcaEl.textContent = resumoDecisao(a.id); }; pintores.set(a.id, [pintaResumo]); pintaResumo();
     h.append(el("span", a.nome, "n"),
@@ -507,7 +531,10 @@ function lista() {
     d.dataset.id = a.id;
     d.open = $("photos").checked || $("avaliacao").checked || abertos.has(a.id);
     const montar = () => { if (d.open && d.children.length === 1) d.append(corpo(a, marcaEl)); };
-    d.append(h); d.addEventListener("toggle", montar); montar(); return d;
+    d.append(h); d.addEventListener("toggle", montar); montar();
+    if (!modoDecidir || !decidir || (n && grupoDe(r[n - 1]) === grupoDe(a))) return [d];
+    const [g, titulo, texto] = GRUPOS[grupoDe(a)];
+    return [el("h2", `${titulo} (${r.filter((x) => decidir[x.id].grupo === g).length})`, "grupo"), el("p", texto, "sub"), d];
   }) : [el("p", "Nenhum artista com esses filtros.", "vazio")]));
   $("soConfirmados").setAttribute("aria-pressed", String($("audit").value === "confirmado"));
   contar();
@@ -540,7 +567,13 @@ window.addEventListener("focus", emSegundoPlano);
 document.addEventListener("visibilitychange", emSegundoPlano);
 setInterval(emSegundoPlano, 30000);
 window.addEventListener("beforeunload", (e) => { if (rascunhos.size || salvando.size) e.preventDefault(); });
-loadData("revisao", "localReview").then((j) => {
+Promise.all([loadData("revisao", "localReview"), loadData("para-decidir", "paraDecidir").catch(() => null)]).then(([j, pd]) => {
+  decidir = pd;
+  if (decidir) {
+    $("view-decidir").hidden = false;
+    $("view-decidir").textContent = `To decide (${Object.keys(decidir).length})`;
+    if (modoDecidir) { $("view-list").removeAttribute("aria-current"); $("view-decidir").setAttribute("aria-current", "page"); }
+  }
   pubs = { lidas:j.publicacoes || [], citadas:j.publicacoes_citadas || [] };
   const params = new URLSearchParams(location.search);
   $("photos").checked = params.has("imagens");
@@ -548,7 +581,7 @@ loadData("revisao", "localReview").then((j) => {
   $("outros").onchange = lista;
   $("avaliacao").checked = params.has("avaliacao");
   $("avaliacao").onchange = lista;
-  $("avaliacao-n").textContent = `Em avaliação (${j.artistas.filter((a) => a.avaliacao).length})`;
+  $("avaliacao-n").textContent = `Em avaliação ou fora (${j.artistas.filter((a) => a.avaliacao).length})`;
   $("docs").onchange = lista;
   opcoes("infra", "toda a infraestrutura", [["other","outra instituição confirmada, sem universidade confirmada"],["university","universidade confirmada"],["unlinked","sem vínculo registrado"],["unconfirmed","sem vínculo confirmado entre os registrados"],["confirmed","com vínculo confirmado"]]);
   opcoes("audit", "verificação dos vínculos", ["confirmado","parcial","contradito","pendente"].map(v => [v,v]));

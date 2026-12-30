@@ -258,6 +258,9 @@ select.country-filter-native {
   opacity: 0.92;
 }
 
+.info-modal-dialog .nota { border-top:1px solid var(--ink); margin-top:24px; padding-top:10px; font-size:11px; }
+.info-modal-dialog sup { line-height:0; }
+
 .info-modal-dialog ul {
   margin: 0 0 12px;
   padding-left: 1.2em;
